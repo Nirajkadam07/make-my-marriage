@@ -1,0 +1,10 @@
+# Maintained by hand; formatting them would only create noise
+docs/
+CLAUDE.md
+
+package-lock.json
+dist/
+build/
+coverage/
+.vercel/
+server/src/generated/
