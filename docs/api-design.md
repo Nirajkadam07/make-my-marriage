@@ -564,6 +564,7 @@ Guest routes need no login; the token in the URL is the only key. They are rate-
 | GET | /public/invite/{token}/events/{eventId}/photos | G | 200 approved photos |
 | GET | /public/invite/{token}/events/{eventId}/photos.zip | G | 302 to a Cloudinary zip URL |
 | GET | /cron/reminders | Cron secret | 200 `{ emailsSent }` |
+| GET | /health | Public | 200 `{ status, time }` |
 
 **GET /public/invite/{token}**
 
@@ -603,9 +604,11 @@ Outcomes: `SAVED`, `UNCHANGED` (same answer repeated), `RSVP_CLOSED`, `RSVP_ALRE
 
 **GET /cron/reminders** is called by Vercel Cron once a day with `Authorization: Bearer <CRON_SECRET>`. Any other caller gets 401. It emails admins about balances due within 3 days and deletes rate-limit rows older than two days.
 
+**GET /health** needs no login and returns `{ "data": { "status": "ok", "time": "2027-02-14T13:30:00.000Z" } }`. It only shows that the API is running; it doesn't check the database.
+
 ## OpenAPI spec and tooling
 
-`openapi.yaml` (OpenAPI 3.1) describes all 75 operations, and passes `redocly lint` with no errors. This doc explains the design; the spec is the exact contract.
+`openapi.yaml` (OpenAPI 3.1) describes all 76 operations, and passes `redocly lint` with no errors. This doc explains the design; the spec is the exact contract.
 
 **Where it lives:** `docs/openapi.yaml`, committed with the code. Any change to an endpoint changes the spec in the same pull request.
 
@@ -618,4 +621,4 @@ Outcomes: `SAVED`, `UNCHANGED` (same answer repeated), `RSVP_CLOSED`, `RSVP_ALRE
 
 **Keeping spec and code in step.** The Zod schemas in `shared/` are what the server actually enforces. For v1, the spec is written by hand and kept beside them. A later step is to generate the spec from the Zod schemas with `@asteasolutions/zod-to-openapi`, so the two can never disagree.
 
-**Known lint warnings (accepted):** no `license` field in `info`, and the zip endpoint has a 302 but no 2xx response, which is correct for a redirect.
+**Known lint warnings (accepted):** no `license` field in `info`, and the zip endpoint has a 302 but no 2xx response, which is correct for a redirect. The health endpoint has no 4xx response, because it takes no input.
