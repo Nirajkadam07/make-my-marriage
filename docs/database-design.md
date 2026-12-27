@@ -14,13 +14,13 @@ Eighteen PostgreSQL tables in five groups, defined in `server/prisma/schema.pris
 - **Households are archived, not deleted**, so RSVP history is kept.
 - **Weddings store invitation details:** bride's and groom's names and a short welcome message, for a classy, simple invite.
 - **The audit log covers bookings and payments** instead of a single expense table.
-- **A `rate_limits` table** backs rate limiting, since serverless functions share no memory.
+- **A `rate_limits` table** backs rate limiting, since serverless functions share no memory. It also counts emails sent, to stay under the daily limit.
 
 ## Entity map
 
 Users join weddings through memberships; everything else hangs off a wedding and, mostly, off one of its events.
 
-&#91;embedded content: entity map · 17 tables in 5 groups\]
+&#91;embedded content: entity map · 18 tables in 5 groups\]
 
 Inside Finance, a vendor has many bookings, a booking has many payments, and every booking or payment change writes a row to `finance_audit_log`. Inside Guests, a household has one event\_guests row per event it's invited to; its single invitation lists all of them.
 
@@ -36,7 +36,7 @@ These rules apply to every table unless its section says otherwise.
 - **Scoping:** every table a wedding owns carries `wedding_id`, even when it could be reached through a parent. This makes "only this wedding's rows" a single `WHERE` everywhere.
 - **Soft delete:** `archived_at` (events, households, vendors) or `voided_at` (bookings, payments). Financial rows are never deleted.
 - **Secret tokens:** stored as a SHA-256 hash (`token_hash`), except the guest invite token, which is looked up directly.
-- **Foreign keys:** `ON DELETE RESTRICT` by default. `CASCADE` only for rows that mean nothing without their parent (refresh tokens, invite event lists).
+- **Foreign keys:** `ON DELETE RESTRICT` by default. `CASCADE` only for rows that mean nothing without their parent (refresh tokens, password resets). Prisma defaults optional relations to `SetNull`, so the schema sets `onDelete: Restrict` on each of them explicitly.
 
 ## Identity and access
 
@@ -61,7 +61,7 @@ Three tables for accounts and sessions. These are the only tables not scoped to 
 | token\_hash | text | Unique |
 | expires\_at | timestamptz | 7 days after issue |
 | revoked\_at | timestamptz | Null while valid |
-| replaced\_by\_id | uuid | The token issued in its place, for reuse detection |
+| replaced\_by\_id | uuid | The token issued in its place, for reuse detection. Set only by rotation, so logout and password reset get no grace period |
 | created\_at | timestamptz |  |
 
 ### password\_resets
@@ -87,10 +87,11 @@ Six tables: the wedding itself, who belongs to it, and what they work on.
 | name | text | Workspace name, e.g. "Priya & Arjun" |
 | bride\_name, groom\_name | text | Shown on the invitation |
 | welcome\_message | text | Optional, short line on the invitation |
+| city | text | Optional; shown on the invitation and in the sidebar |
 | created\_by | uuid | FK users |
 | created\_at, updated\_at | timestamptz |  |
 
-The invitation's date range is computed from the earliest and latest event, not stored.
+The wedding's date range (invitation and sidebar) is computed from the earliest and latest dated event, not stored.
 
 ### memberships
 
@@ -148,7 +149,7 @@ The invitation's date range is computed from the earliest and latest event, not 
 | id | uuid | PK |
 | wedding\_id | uuid | FK weddings |
 | event\_id | uuid | FK events |
-| assignee\_id | uuid | FK users; null when a removed manager's task awaits reassignment |
+| assignee\_id | uuid | FK users; a manager of this event or an admin. The API always sets it, and a member with open tasks can't be removed until they are reassigned |
 | title | text |  |
 | description | text | Optional |
 | status | `task_status` enum | NOT\_STARTED, IN\_PROGRESS, DONE |
@@ -173,7 +174,8 @@ Two tables. A household is the invited unit and receives exactly one invitation:
 | default\_headcount | int | Pre-fills each new event\_guests row; at least 1 |
 | side | `side` enum | BRIDE, GROOM; never sent to guests |
 | invite\_token | text | Unique; 32 random bytes, base64url |
-| last\_invited\_at | timestamptz | Last invite email sent |
+| last\_invited\_at | timestamptz | Last invite email sent; null means never invited by email |
+| thank\_you\_sent\_at | timestamptz | Thank-you email sent; null means not yet. Kept per household because the daily email limit can spread one send over several days |
 | added\_by | uuid | FK users |
 | archived\_at | timestamptz | Soft delete |
 | created\_at, updated\_at | timestamptz |  |
@@ -192,7 +194,7 @@ Two tables. A household is the invited unit and receives exactly one invitation:
 | added\_by | uuid | FK users |
 | created\_at, updated\_at | timestamptz |  |
 
-Whether a guest may still answer is computed: `rsvp_status = PENDING` and `now() < starts_at - 36 hours`. Archived households drop out of counts and their links stop working, but their event\_guests rows are kept.
+Whether a guest may still answer is computed: `rsvp_status = PENDING` and `now() < starts_at - 36 hours`. While `starts_at` is null the event shows as "Date to be announced" and guests can't answer yet. Archived households drop out of counts and their links stop working, but their event\_guests rows are kept.
 
 ## Finance
 
@@ -271,7 +273,7 @@ A payment's event comes from its booking, so a manager sees payments only on boo
 
 ### finance\_audit\_log
 
-Append-only. One row per created record, changed field, flag or void.
+Append-only. One row per created record, changed field, flag, cleared flag or void.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -279,13 +281,15 @@ Append-only. One row per created record, changed field, flag or void.
 | wedding\_id | uuid | FK weddings |
 | booking\_id | uuid | FK bookings; set for booking changes |
 | payment\_id | uuid | FK payments; set for payment changes |
-| action | `audit_action` enum | CREATE, UPDATE, FLAG, VOID |
+| action | `audit_action` enum | CREATE, UPDATE, FLAG, UNFLAG, VOID |
 | field | text | Changed column, for UPDATE |
 | old\_value, new\_value | jsonb |  |
 | changed\_by | uuid | FK users |
 | changed\_at | timestamptz |  |
 
 Exactly one of `booking_id` and `payment_id` is set, enforced by a check constraint. The app never updates or deletes these rows.
+
+Every cleared flag writes one `UNFLAG` row, whether an admin edited, voided or dismissed the entry. `old_value` keeps the flag's reason, author and time, because clearing it empties the `flagged_*` columns. `new_value` holds the dismissal reason, or null when an edit or void cleared it.
 
 ## Photos and system
 
@@ -307,17 +311,17 @@ Two tables: event photos, and the counters behind rate limiting.
 | approved\_at | timestamptz |  |
 | created\_at | timestamptz |  |
 
-Photos are the one thing that can be hard-deleted: removing a photo deletes the Cloudinary file and the row. The per-album cap is checked by counting rows for the event.
+Photos are the one thing that can be hard-deleted: removing a photo deletes the Cloudinary file and the row. The per-album cap (300 photos) is checked by counting rows for the event.
 
 ### rate\_limits
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| key | text | PK part, e.g. `login:203.0.113.7` |
-| window\_start | timestamptz | PK part, truncated to the minute |
-| count | int | Requests in that minute |
+| key | text | PK part, e.g. `login:203.0.113.7`, or `email:sent` for the email counter |
+| window\_start | timestamptz | PK part, truncated to the minute (to the hour for `email:sent`) |
+| count | int | Requests, or emails sent, in that window |
 
-Each request does one upsert that increments `count`. The daily cron also deletes rows older than a day.
+Each request does one upsert that increments `count`. Emails sent in the last 24 hours are the sum of the `email:sent` rows in that period. The daily cron also deletes rows older than two days.
 
 ## Enums
 
@@ -331,7 +335,7 @@ Eight Postgres enums. Adding a value later is a simple migration; removing one i
 | rsvp\_status | PENDING, ACCEPTED, DECLINED | event\_guests |
 | payment\_mode | CASH, UPI, BANK\_TRANSFER, CARD, CHEQUE, OTHER | payments |
 | payer | BRIDE\_FAMILY, GROOM\_FAMILY, COUPLE, OTHER | payments |
-| audit\_action | CREATE, UPDATE, FLAG, VOID | finance\_audit\_log |
+| audit\_action | CREATE, UPDATE, FLAG, UNFLAG, VOID | finance\_audit\_log |
 | photo\_status | PENDING, APPROVED | photos |
 
 ## Indexes, constraints and raw SQL
@@ -392,8 +396,10 @@ GROUP BY b.id, v.name;
 ```sql
 SELECT i.event_id,
        COUNT(*) FILTER (WHERE i.rsvp_status = 'ACCEPTED') AS households_yes,
-       SUM(i.headcount) FILTER (WHERE i.rsvp_status = 'ACCEPTED') AS people_yes,
-       COUNT(*) FILTER (WHERE i.rsvp_status = 'PENDING')  AS households_pending
+       COUNT(*) FILTER (WHERE i.rsvp_status = 'DECLINED') AS households_no,
+       COUNT(*) FILTER (WHERE i.rsvp_status = 'PENDING')  AS households_pending,
+       SUM(i.headcount) AS people_invited,
+       COALESCE(SUM(i.headcount) FILTER (WHERE i.rsvp_status = 'ACCEPTED'), 0) AS people_yes
 FROM event_guests i
 JOIN households h ON h.id = i.household_id
 WHERE i.wedding_id = $1 AND h.archived_at IS NULL

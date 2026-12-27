@@ -6,7 +6,7 @@ Nov 28, 2026 · @Niraj
 
 Make My Marriage is a modular monolith: one React app and one Express API, both on Vercel's free tier, backed by three free services.
 
-&#91;embedded content: system architecture · Vercel, Neon, Resend, Cloudinary\]
+&#91;embedded content: system architecture · Vercel, Neon, Gmail SMTP, Cloudinary\]
 
 The browser talks only to the Express API, except photo uploads, which go straight to Cloudinary using a signature from the API. YouTube live streams are embedded on the guest page by link and need no backend.
 
@@ -23,7 +23,7 @@ TypeScript end to end, one repo, every service on a free tier.
 | ORM | Prisma |
 | Auth | Built in-house: bcrypt, jsonwebtoken, Node `crypto`, cookie-parser |
 | Files | Cloudinary (signed direct uploads, archive API for zips) |
-| Email | Resend, templates in React Email |
+| Email | Nodemailer over Gmail SMTP (app password), templates in React Email; behind `sendEmail()` so the provider can change later |
 | Scheduled jobs | Vercel Cron, once a day |
 | Tests | Vitest + Supertest |
 | CI | GitHub Actions |
@@ -56,7 +56,7 @@ The backend is a modular monolith: one Express app, split into modules that call
 | invitations | Guest links, sending invites, RSVP, public guest API |
 | finance | Vendors, bookings, payments, categories, audit log, void, flags, reports |
 | photos | Upload signing, approval, albums, zip links |
-| notifications | Email sending and templates |
+| notifications | `sendEmail()`, templates, the daily email limit and bulk batches. No other module talks to the email provider |
 | cron | Daily reminder job |
 
 Each module has three layers:
@@ -65,7 +65,7 @@ Each module has three layers:
 2. **Services** hold all business rules ("managers can't edit expenses", "RSVP closes 36 hours before"). This is where tests focus.
 3. **Data access** is Prisma calls, always filtered by `wedding_id`.
 
-Errors are thrown as typed `AppError`s (e.g. `FORBIDDEN`, `NOT_FOUND`, `RSVP_CLOSED`) and turned into one JSON shape by a central error handler: `{ "error": { "code", "message" } }`.
+Errors are thrown as typed `AppError`s (e.g. `FORBIDDEN`, `NOT_FOUND`, `RSVP_CLOSED`) and turned into one JSON shape by a central error handler: `{ "error": { "code", "message", "details"? } }`.
 
 ## Authentication
 
@@ -81,11 +81,13 @@ Auth is built in-house with access and refresh tokens in httpOnly cookies. No ex
 
 All random tokens come from `crypto.randomBytes(32)`. Only their SHA-256 hash is stored, except the guest token, which must be looked up directly.
 
-**Login.** Check the password with bcrypt (cost 12). Issue both tokens as cookies with `httpOnly`, `secure`, `sameSite=lax`. The refresh cookie is scoped to the `/api/auth` path.
+**Login.** Check the password with bcrypt (cost 12). Issue both tokens as cookies with `httpOnly`, `secure`, `sameSite=lax`. The refresh cookie is scoped to the `/api/v1/auth` path.
 
-**Refresh with rotation.** `POST /api/auth/refresh` checks the refresh token's hash in the database, marks it revoked, and issues a new pair. If an already-revoked token is presented, it may have been stolen, so every refresh token for that user is revoked and they must log in again.
+**Refresh with rotation.** `POST /api/v1/auth/refresh` checks the refresh token's hash in the database, marks it revoked, and issues a new pair. If an already-revoked token is presented, it may have been stolen, so every refresh token for that user is revoked and they must log in again.
 
-**Frontend.** When an API call returns 401, the API client calls refresh once and retries. If refresh also fails, it sends the user to the login page.
+**Grace period.** Two tabs can refresh with the same token at the same moment. A token that was replaced by rotation (`replaced_by_id` is set) less than 30 seconds ago therefore gets a new pair instead of triggering the reuse rule. Tokens revoked by logout or password reset have no `replaced_by_id` and get no grace period.
+
+**Frontend.** When an API call returns 401, the API client calls refresh once and retries. Only one refresh runs at a time: other calls that get a 401 meanwhile wait for the same refresh, then retry. If refresh fails, it sends the user to the login page.
 
 **Logout.** Revoke the refresh token and clear both cookies.
 
@@ -106,9 +108,11 @@ Rules that depend on data, such as "managers can only flag their own entries", l
 
 **Response shaping.** Services return different shapes per role. For managers, booking and payment responses drop `payer`, and no total or report endpoint is reachable. Fields are removed on the server, not hidden in the UI.
 
-**Guest access.** Guest routes live under `/api/public/invite/:token`, with no auth middleware. The token is looked up in `households`; an unknown token returns 404. Responses contain only the household name, its invited events, its RSVP rows, stream links and approved photos for those events. These routes are rate-limited per IP.
+**Guest access.** Guest routes live under `/api/v1/public/invite/:token`, with no auth middleware. The token is looked up in `households`; an unknown token returns 404. Responses contain only the household name, the couple's names, city and welcome message, its invited events, its RSVP rows, stream links and approved photos for those events. These routes are rate-limited per IP.
 
-**Photographer.** Can only call the photo upload-signing and photo-create endpoints, for events in their wedding.
+**Photographer.** Can view the wedding and its events, sign and record photo uploads, and list their own uploads. Everything else is refused.
+
+**Photos by role.** Admins see every photo, photographers only their own uploads, and managers only approved photos of their events.
 
 Row-Level Security in Postgres is out of scope for v1.
 
@@ -120,7 +124,7 @@ Eighteen PostgreSQL tables, managed by Prisma migrations, summarized below. Full
 
 - Primary keys are UUIDs; timestamps are `timestamptz` in UTC, displayed in IST.
 - Money is stored as `bigint` paise (₹40,000.50 = `4000050`), never as decimals or floats.
-- Every table has `created_at` and `updated_at`.
+- Every table has `created_at`; tables whose rows are edited through the API also have `updated_at`.
 - Nothing financial is hard-deleted: events, households and vendors use `archived_at`; bookings and payments use `voided_at`.
 - Status fields are Postgres enums.
 
@@ -136,66 +140,16 @@ Eighteen PostgreSQL tables, managed by Prisma migrations, summarized below. Full
 **Key constraints**
 
 - `memberships`, `event_managers` and `event_guests` have composite primary keys, so duplicates are impossible.
-- `tasks.assignee_id` must be a manager of that task's event; the service checks this.
+- `tasks.assignee_id` must be a manager of that task's event or an admin; the service checks this.
 - Balance due is computed (booking total minus the sum of its unvoided payments), not stored.
 - Headcount lives on each invitation (per event), pre-filled from the household's default.
 - Check constraints (positive amounts and headcounts, one audit target) are added in a hand-edited SQL migration.
 
 ## API endpoints
 
-REST over JSON, all under `/api`. Below, `W` = `/weddings/:weddingId` and `E` = `W/events/:eventId`. Access: A = admin, M = manager of that event, P = photographer, G = guest token, Any = logged-in user.
+REST over JSON, all under `/api/v1`. [api-design.md](api-design.md) lists every endpoint with its access rules and examples, and [openapi.yaml](openapi.yaml) is the exact contract. They aren't repeated here, so the docs can't drift apart.
 
-| Method | Path | Access | Purpose |
-| --- | --- | --- | --- |
-| POST | /auth/signup | Public | Create account |
-| POST | /auth/login | Public | Log in, set cookies |
-| POST | /auth/refresh | Refresh cookie | Rotate tokens |
-| POST | /auth/logout | Any | Revoke refresh token |
-| POST | /auth/forgot-password | Public | Email reset link |
-| POST | /auth/reset-password | Reset token | Set new password |
-| GET | /auth/me | Any | Current user and their weddings |
-| POST | /weddings | Any | Create wedding, seed default events and categories |
-| PATCH | W | A | Edit couple names and welcome message |
-| GET | W/dashboard | A | Home screen summary |
-| GET, POST | W/invites | A | List, create member invites |
-| POST | /invites/:token/accept | Invite token | Join a wedding |
-| DELETE | W/members/:userId | A | Remove member |
-| GET, POST | W/events | A, M (own) | List, create events |
-| PATCH, DELETE | E | A | Edit, archive event |
-| POST | E/notify-update | A | Email "updated details" to invited households |
-| PUT | E/managers | A | Set managers for an event |
-| GET, POST | E/tasks | A, M | List tasks; create (A only) |
-| PATCH | W/tasks/:taskId | A, M (assignee) | Edit task (A) or status (M) |
-| GET, POST | W/households | A | Master guest list |
-| PATCH, DELETE | W/households/:hid | A | Edit, archive household |
-| GET, POST | E/guests | A, M | Event guest list; add household to event with headcount |
-| PATCH | E/guests/:hid | A, M | Change headcount or set RSVP on guest's behalf |
-| POST | W/households/:hid/regenerate-link | A | New invite token |
-| POST | W/invitations/send | A | Email invites to chosen households |
-| GET | W/vendors | A, M | Vendor list (names, phones) |
-| POST, PATCH | W/vendors(/:vid) | A | Create, edit, archive vendors |
-| GET, POST | E/bookings | A, M | Event bookings with paid and balance (M: no payer); add booking |
-| GET, POST | W/bookings | A | All bookings, incl. General; add General booking |
-| PATCH | W/bookings/:bid | A | Edit booking, writes audit log |
-| GET, POST | W/bookings/:bid/payments | A, M (own event) | List payments; add payment |
-| PATCH | W/payments/:pid | A | Edit payment or set payer, writes audit log |
-| POST | W/bookings/:bid/void, W/payments/:pid/void | A | Void with reason |
-| POST | W/bookings/:bid/flag, W/payments/:pid/flag | M (own entry) | Flag as wrong |
-| GET | W/bookings/:bid/audit | A | Audit history of a booking and its payments |
-| GET | W/reports/finance | A | Totals by category, event, vendor and payer; upcoming balances |
-| GET, POST | W/categories | A | List, add categories |
-| POST | W/uploads/sign | A, M, P | Signed Cloudinary params (photos or receipts) |
-| GET, POST | E/photos | A, M, P | List; save metadata after upload (A, P) |
-| POST | E/photos/approve | A | Approve selected photos |
-| DELETE | E/photos/:pid | A | Remove photo from Cloudinary and DB |
-| POST | W/thank-you | A | Email thank-you to all households |
-| GET | /public/invite/:token | G | Household, events, RSVPs, stream links |
-| POST | /public/invite/:token/rsvp | G | Submit RSVP per event (once) |
-| GET | /public/invite/:token/events/:eid/photos | G | Approved photos |
-| GET | /public/invite/:token/events/:eid/photos.zip | G | Redirect to Cloudinary zip URL |
-| GET | /cron/reminders | Cron secret | Daily vendor due-date emails; clean old rate-limit rows |
-
-List endpoints support `?page=` and `?limit=` (default 50).
+Below, `W` = `/api/v1/weddings/:weddingId` and `E` = `W/events/:eventId`.
 
 ## Key flows
 
@@ -203,12 +157,12 @@ Four flows carry most of the design risk. Each runs in a straight line.
 
 **Photo upload (direct to Cloudinary)**
 
-1. Admin or photographer picks files. The client asks `POST W/uploads/sign` for a signature, scoped to folder `weddings/{wid}/events/{eid}`.
+1. Admin or photographer picks files. The browser resizes any image over 10 MB to fit. The client asks `POST W/uploads/sign` for a signature, scoped to folder `weddings/{wid}/events/{eid}`.
 2. The browser uploads each file straight to Cloudinary. Photos never pass through our serverless function.
-3. For each upload, the client sends the returned `public_id` to `POST E/photos`. The row is saved as `pending`.
+3. The client sends the returned `public_id`s to `POST E/photos`, up to 100 per call. The rows are saved as `PENDING`.
 4. Admin selects photos and calls `POST E/photos/approve`.
 5. Guests get display URLs built with Cloudinary transformations (`w_1600,q_auto,f_auto`) and an original URL for download.
-6. Zip: the server asks Cloudinary's archive API for a zip URL of approved photos in that folder, and redirects the guest to it.
+6. Zip: the server asks Cloudinary's archive API for a zip URL of that event's approved photos only (never the whole folder, which also holds pending ones), and redirects the guest to it.
 
 Receipts use the same signing endpoint with a `receipts/` folder.
 
@@ -217,26 +171,34 @@ Receipts use the same signing endpoint with a `receipts/` folder.
 1. Admin sends `PATCH W/bookings/:bid` or `PATCH W/payments/:pid` with changed fields.
 2. The service opens one Prisma transaction: read the current row, compute changed fields, update the row, insert one `finance_audit_log` row per changed field.
 3. If any step fails, nothing is saved. Void works the same way, writing an audit row with `action = VOID`.
-4. Creating a booking or payment (by a manager or admin) also writes a `CREATE` audit row, so the log is complete from the start.
-5. Managers pick a vendor from the admin-maintained list; they cannot create vendors.
+4. If the entry was flagged, editing or voiding it also clears the flag and writes an `UNFLAG` row. An admin can instead dismiss the flag with a reason when the entry was right. Setting only `payer` leaves the flag in place.
+5. Creating a booking or payment (by a manager or admin) also writes a `CREATE` audit row, so the log is complete from the start.
+6. Managers pick a vendor from the admin-maintained list; they cannot create vendors.
 
 **Guest RSVP**
 
-1. Guest opens `/invite/:token`; the client calls `GET /public/invite/:token`.
-2. The page lists invited events, each showing open, closed (within 36 hours of start), or already answered.
-3. Guest submits `POST /public/invite/:token/rsvp` with answers per event.
-4. The server rejects events that are closed or already answered, and saves the rest with `rsvp_by = guest`.
+1. Guest opens `/invite/:token`; the client calls `GET /api/v1/public/invite/:token`.
+2. The page lists invited events, each showing open, closed (within 36 hours of start), already answered, or "Date to be announced" (no date yet, so no reply possible).
+3. Guest submits `POST /api/v1/public/invite/:token/rsvp` with answers per event.
+4. The server rejects events that are closed or already answered, and saves the rest with `responded_by_user_id` left null, which means the guest answered.
+
+**Bulk email (invitations, event updates, thank-yous)**
+
+1. The service works out the households, and sets aside those without an email or emailed too recently.
+2. It checks how many emails went out in the last 24 hours (the `email:sent` rows in `rate_limits`). Bulk email stops at `EMAIL_DAILY_LIMIT` (400), which leaves room under Gmail's own limit for password resets and member invites.
+3. It sends at most 50 per request, one by one, recording each success on the household (`last_invited_at` or `thank_you_sent_at`) as it goes, so a timeout never loses track of who was emailed. Event updates have no such column; for those the client relies on the `deferred` ids.
+4. It returns `sent`, `skipped`, `noEmail`, `deferred` and `dailyLimitReached`. The client repeats the call with the deferred ids until they are done or the limit is reached; the admin sends the rest the next day.
 
 **Daily reminder job**
 
-1. Vercel Cron calls `GET /api/cron/reminders` once a day; the route checks the `CRON_SECRET` header.
+1. Vercel Cron calls `GET /api/v1/cron/reminders` once a day; the route checks the `Authorization: Bearer <CRON_SECRET>` header.
 2. It finds unvoided bookings with a balance due (total minus unvoided payments) and `next_due_date` within the next 3 days.
 3. It groups them by wedding and sends one summary email to each wedding's admins.
-4. It deletes `rate_limits` rows older than a day.
+4. It deletes `rate_limits` rows older than two days.
 
 ## Environments, deployment and CI
 
-Three environments, each with its own Neon database branch and its own secrets.
+Three environments, each with its own Neon database branch and its own secrets. The Neon project and the Vercel functions both run in Singapore (`aws-ap-southeast-1` and `sin1`), the nearest Neon region to India; a Neon project's region can't be changed later.
 
 | Environment | Runs where | Database | Deploys when |
 | --- | --- | --- | --- |
@@ -244,16 +206,18 @@ Three environments, each with its own Neon database branch and its own secrets.
 | Preview | Vercel preview URL | Neon `preview` branch | Every pull request |
 | Production | Vercel production URL | Neon `main` branch | Merge to `main` |
 
-**Environment variables:** `DATABASE_URL` (pooled), `DIRECT_URL` (for migrations), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CLOUDINARY_*`, `RESEND_API_KEY`, `APP_URL`, `CRON_SECRET`. Kept in Vercel settings and a local `.env`, never committed.
+**Environment variables:** `DATABASE_URL` (pooled), `DIRECT_URL` (for migrations), `JWT_ACCESS_SECRET`, `CLOUDINARY_*`, `EMAIL_*`, `APP_URL`, `CRON_SECRET`. Kept in Vercel settings and a local `.env`, never committed; `.env.example` lists them all. Refresh tokens are random and stored as hashes, so they need no secret.
+
+Only production sends real email (`EMAIL_TRANSPORT=smtp`). Local, test and preview use `EMAIL_TRANSPORT=log`, which prints emails instead, so test data never reaches real guests.
 
 **CI (GitHub Actions)** runs on every push and pull request:
 
 1. Install dependencies.
 2. Lint (ESLint) and type-check (`tsc --noEmit`).
 3. Run tests against a throwaway Postgres container.
-4. If all pass, Vercel deploys (preview for pull requests, production for `main`).
+4. A pull request can be merged into `main` only when CI passes (GitHub branch protection). Vercel builds previews without waiting for CI, but production deploys only from `main`.
 
-Prisma migrations run with `prisma migrate deploy` as part of the production build.
+`prisma migrate deploy` runs as part of both the production and the preview build, each against its own Neon branch. All pull requests share the `preview` branch; if two of them migrate it in conflicting ways, reset it from `main` in Neon.
 
 ## Security, free-tier limits and testing
 
@@ -265,13 +229,14 @@ Prisma migrations run with `prisma migrate deploy` as part of the production bui
 - Uploads: only signed, folder-scoped Cloudinary uploads; images for photos, images or PDF for receipts.
 - Cookies `httpOnly`, `secure`, `sameSite=lax`; state-changing requests only via POST, PATCH, PUT, DELETE.
 
-Vercel functions don't share memory between requests, so the rate limiter needs a shared store. For v1, a small Postgres table of request counts per key and minute is enough; no Redis needed.
+Vercel functions don't share memory between requests, so the rate limiter needs a shared store. For v1, a small Postgres table of request counts per key and minute is enough; no Redis needed. The same table counts emails sent per hour.
 
 **Free-tier guardrails**
 
-- Bulk emails go out in batches, with a pause between batches, to stay under Resend's daily cap.
-- Each album has a photo cap; uploads beyond it are refused with a clear message.
-- Photos are resized on upload (longest edge capped) to save Cloudinary storage.
+- Bulk emails go out at most 50 per request and stop at 400 in 24 hours, to stay under Gmail's limit of about 500 a day. The rest are returned as `deferred`.
+- Each album holds at most 300 photos; uploads beyond that are refused with a clear message.
+- Photos over 10 MB, Cloudinary's free-plan limit per image, are resized in the browser before upload. Smaller ones are kept as they are.
+- Cloudinary's free plan gives 25 credits a month; one credit is 1 GB of storage or 1 GB of bandwidth. PDF and ZIP delivery is off by default, so turn on "Allow delivery of PDF and ZIP files" under Settings > Security for receipts and album zips to work.
 - Serverless requests stay short: no image processing or zipping on our server.
 
 **Testing**
@@ -284,10 +249,10 @@ Vercel functions don't share memory between requests, so the rate limiter needs 
 
 The most valuable tests are the permission matrix from the PRD, run as integration tests: for every route, check that the allowed roles succeed and everyone else gets 403 or 404.
 
-## Open questions
+## Settled questions
 
-- [ ] Confirm Cloudinary's archive (zip) API and signed uploads are available on the current free plan, and note its storage and bandwidth limits.
-- [ ] Confirm Resend's current free daily and monthly send limits to size the invite batches.
-- [ ] Pick the photo cap per album once the Cloudinary limits are known.
-- [ ] How many days before a due date should the reminder start? (Assumed 3.)
-- [ ] Should the Vercel serverless function region be set to Mumbai (`bom1`) for lower latency in India, and is Neon's nearest region acceptable?
+- **Cloudinary:** signed uploads and zip archives work with the free plan once PDF and ZIP delivery is turned on. Test a real album zip when the photos module is built.
+- **Email:** no domain yet, so v1 uses Gmail SMTP instead of Resend, which needs a verified domain. Bulk email stops at 400 a day.
+- **Photo cap:** 300 per album.
+- **Due-date reminder:** starts 3 days before.
+- **Region:** Singapore for both Neon and Vercel.

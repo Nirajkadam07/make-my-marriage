@@ -107,6 +107,9 @@ paths:
       operationId: refreshSession
       tags: [Auth]
       summary: Rotate tokens using the refresh cookie
+      description: >-
+        A reused token revokes every session, except a token replaced by rotation less than 30 seconds
+        ago, which gets a new pair. Tokens revoked by logout or password reset get no grace period.
       security:
         - refreshCookie: []
       responses:
@@ -226,7 +229,7 @@ paths:
     patch:
       operationId: updateWedding
       tags: [Weddings]
-      summary: Edit couple names and welcome message (admin)
+      summary: Edit couple names, city and welcome message (admin)
       requestBody:
         required: true
         content:
@@ -400,6 +403,7 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/Member' }
         '410': { $ref: '#/components/responses/Gone' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   # ───────────── Events ─────────────
   /weddings/{weddingId}/events:
@@ -464,7 +468,7 @@ paths:
             schema:
               allOf:
                 - $ref: '#/components/schemas/UpdatedAtGuard'
-                - $ref: '#/components/schemas/EventInput'
+                - $ref: '#/components/schemas/EventPatch'
       responses:
         '200':
           description: OK
@@ -527,8 +531,15 @@ paths:
               type: object
               properties:
                 note: { type: [string, 'null'], maxLength: 300 }
+                householdIds:
+                  description: Only these households, to retry deferred ones; leave out for everyone invited
+                  $ref: '#/components/schemas/UuidList'
       responses:
-        '202': { description: Emails queued }
+        '202':
+          description: Accepted; sent up to the daily limit, the rest deferred
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BulkEmailResponse' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
   # ───────────── Tasks ─────────────
@@ -537,7 +548,7 @@ paths:
     get:
       operationId: listTasks
       tags: [Tasks]
-      summary: Tasks across events (managers see their own events)
+      summary: Tasks across events (managers see all tasks in their own events)
       parameters:
         - { $ref: '#/components/parameters/Page' }
         - { $ref: '#/components/parameters/Limit' }
@@ -573,7 +584,7 @@ paths:
     post:
       operationId: createTask
       tags: [Tasks]
-      summary: Create a task (admin)
+      summary: Create a task (admin); the assignee is a manager of this event or an admin
       requestBody:
         required: true
         content:
@@ -586,6 +597,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/TaskResponse' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/tasks/{taskId}:
     parameters:
@@ -617,6 +629,7 @@ paths:
               schema: { $ref: '#/components/schemas/TaskResponse' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
     delete:
       operationId: deleteTask
       tags: [Tasks]
@@ -638,6 +651,10 @@ paths:
         - { $ref: '#/components/parameters/IncludeArchived' }
         - { name: side, in: query, schema: { $ref: '#/components/schemas/Side' } }
         - { name: eventId, in: query, schema: { $ref: '#/components/schemas/Uuid' } }
+        - name: rsvpStatus
+          in: query
+          description: Households with at least one event in this status; with eventId, that event's status
+          schema: { $ref: '#/components/schemas/RsvpStatus' }
         - { name: q, in: query, description: Name search, schema: { type: string } }
       responses:
         '200':
@@ -650,7 +667,17 @@ paths:
                   data:
                     type: array
                     items: { $ref: '#/components/schemas/Household' }
-                  meta: { $ref: '#/components/schemas/PageMeta' }
+                  meta:
+                    allOf:
+                      - $ref: '#/components/schemas/PageMeta'
+                      - type: object
+                        properties:
+                          totals:
+                            type: object
+                            properties:
+                              peopleInvited:
+                                type: integer
+                                description: Across all matching households, each at its largest event headcount
         '401': { $ref: '#/components/responses/Unauthenticated' }
     post:
       operationId: createHousehold
@@ -707,7 +734,7 @@ paths:
             schema:
               allOf:
                 - $ref: '#/components/schemas/UpdatedAtGuard'
-                - $ref: '#/components/schemas/HouseholdInput'
+                - $ref: '#/components/schemas/HouseholdPatch'
       responses:
         '200':
           description: OK
@@ -802,6 +829,31 @@ paths:
                   data: { $ref: '#/components/schemas/EventGuest' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
+  /weddings/{weddingId}/events/{eventId}/guests/search:
+    parameters:
+      - { $ref: '#/components/parameters/WeddingId' }
+      - { $ref: '#/components/parameters/EventId' }
+    get:
+      operationId: searchEventGuestCandidates
+      tags: [Guests]
+      summary: Find households not yet in this event, by name (at most 20)
+      parameters:
+        - { name: q, in: query, required: true, description: Name search, schema: { type: string, minLength: 2 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    maxItems: 20
+                    items: { $ref: '#/components/schemas/HouseholdRef' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /weddings/{weddingId}/events/{eventId}/guests/{householdId}:
     parameters:
       - { $ref: '#/components/parameters/WeddingId' }
@@ -861,21 +913,16 @@ paths:
                 - type: object
                   required: [all]
                   properties:
-                    all: { type: boolean, const: true }
+                    all:
+                      type: boolean
+                      const: true
+                      description: Every household never invited by email
       responses:
         '200':
           description: OK
           content:
             application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: object
-                    properties:
-                      sent: { $ref: '#/components/schemas/UuidList' }
-                      skipped: { $ref: '#/components/schemas/UuidList' }
-                      noEmail: { $ref: '#/components/schemas/UuidList' }
+              schema: { $ref: '#/components/schemas/BulkEmailResponse' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
   /weddings/{weddingId}/thank-you:
@@ -883,7 +930,8 @@ paths:
     post:
       operationId: sendThankYou
       tags: [Guests]
-      summary: Email a thank-you to every household (admin, once unless resend=true)
+      summary: Email a thank-you to every household not yet thanked (admin)
+      description: Returns 409 when everyone has been thanked, unless resend=true.
       parameters:
         - { name: resend, in: query, schema: { type: boolean } }
       requestBody:
@@ -893,9 +941,17 @@ paths:
               type: object
               properties:
                 message: { type: string, maxLength: 1000 }
+                householdIds:
+                  description: Only these households, to continue a deferred send
+                  $ref: '#/components/schemas/UuidList'
       responses:
-        '202': { description: Emails queued }
+        '202':
+          description: Accepted; sent up to the daily limit, the rest deferred
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BulkEmailResponse' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   # ───────────── Finance ─────────────
   /weddings/{weddingId}/categories:
@@ -994,7 +1050,7 @@ paths:
             schema:
               allOf:
                 - $ref: '#/components/schemas/UpdatedAtGuard'
-                - $ref: '#/components/schemas/VendorInput'
+                - $ref: '#/components/schemas/VendorPatch'
       responses:
         '200':
           description: OK
@@ -1012,6 +1068,26 @@ paths:
       responses:
         '204': { description: Archived }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /weddings/{weddingId}/vendors/{vendorId}/restore:
+    parameters:
+      - { $ref: '#/components/parameters/WeddingId' }
+      - { name: vendorId, in: path, required: true, schema: { $ref: '#/components/schemas/Uuid' } }
+    post:
+      operationId: restoreVendor
+      tags: [Finance]
+      summary: Restore an archived vendor (admin)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Vendor' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /weddings/{weddingId}/bookings:
     parameters: [{ $ref: '#/components/parameters/WeddingId' }]
@@ -1103,6 +1179,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BookingResponse' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/bookings/{bookingId}/void:
     parameters:
@@ -1120,6 +1197,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BookingResponse' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/bookings/{bookingId}/flag:
     parameters:
@@ -1137,6 +1215,25 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BookingResponse' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  /weddings/{weddingId}/bookings/{bookingId}/dismiss-flag:
+    parameters:
+      - { $ref: '#/components/parameters/WeddingId' }
+      - { $ref: '#/components/parameters/BookingId' }
+    post:
+      operationId: dismissBookingFlag
+      tags: [Finance]
+      summary: Clear a flag on a booking that was right (admin); writes the audit log
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/bookings/{bookingId}/payments:
     parameters:
@@ -1169,6 +1266,7 @@ paths:
                   data: { $ref: '#/components/schemas/Payment' }
                   warning: { type: string, enum: [OVERPAID] }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/bookings/{bookingId}/audit:
     parameters:
@@ -1227,6 +1325,7 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/Payment' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/payments/{paymentId}/void:
     parameters:
@@ -1247,6 +1346,7 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/Payment' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/payments/{paymentId}/flag:
     parameters:
@@ -1267,6 +1367,28 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/Payment' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
+
+  /weddings/{weddingId}/payments/{paymentId}/dismiss-flag:
+    parameters:
+      - { $ref: '#/components/parameters/WeddingId' }
+      - { $ref: '#/components/parameters/PaymentId' }
+    post:
+      operationId: dismissPaymentFlag
+      tags: [Finance]
+      summary: Clear a flag on a payment that was right (admin); writes the audit log
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Payment' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/finance/flags:
     parameters: [{ $ref: '#/components/parameters/WeddingId' }]
@@ -1342,7 +1464,7 @@ paths:
                     properties:
                       uploadUrl: { type: string, format: uri }
                       params: { type: object, additionalProperties: true }
-                      remainingInAlbum: { type: [integer, 'null'] }
+                      remainingInAlbum: { type: [integer, 'null'], maximum: 300 }
         '422': { $ref: '#/components/responses/BusinessRule' }
 
   /weddings/{weddingId}/events/{eventId}/photos:
@@ -1353,6 +1475,9 @@ paths:
       operationId: listPhotos
       tags: [Photos]
       summary: List an album's photos
+      description: >-
+        Admins see every photo, photographers only their own uploads, managers only APPROVED photos
+        (asking for PENDING returns 403).
       parameters:
         - { $ref: '#/components/parameters/Page' }
         - { $ref: '#/components/parameters/Limit' }
@@ -1370,6 +1495,7 @@ paths:
                     items: { $ref: '#/components/schemas/Photo' }
                   meta: { $ref: '#/components/schemas/PageMeta' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
     post:
       operationId: createPhotos
       tags: [Photos]
@@ -1697,7 +1823,9 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
     BusinessRule:
-      description: A business rule blocked the request (e.g. RSVP_CLOSED, PHOTO_LIMIT_REACHED, MANAGER_HAS_OPEN_TASKS)
+      description: >-
+        A business rule blocked the request (e.g. PHOTO_LIMIT_REACHED, MANAGER_HAS_OPEN_TASKS, or
+        RULE_VIOLATION with the rule named in details.rule)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -1777,10 +1905,45 @@ components:
                 - RSVP_ALREADY_SUBMITTED
                 - PHOTO_LIMIT_REACHED
                 - MANAGER_HAS_OPEN_TASKS
+                - RULE_VIOLATION
                 - RATE_LIMITED
                 - INTERNAL
             message: { type: string }
-            details: { type: object, additionalProperties: true }
+            details:
+              type: object
+              additionalProperties: true
+              properties:
+                rule:
+                  description: Set when code is RULE_VIOLATION
+                  $ref: '#/components/schemas/RuleName'
+    RuleName:
+      type: string
+      enum:
+        - LAST_ADMIN
+        - INVITE_EMAIL_MISMATCH
+        - NOT_A_MANAGER
+        - ASSIGNEE_NOT_ALLOWED
+        - GUEST_ALREADY_REPLIED
+        - EVENTS_NOT_FINISHED
+        - BOOKING_VOIDED
+        - PAYMENT_VOIDED
+        - ALREADY_FLAGGED
+        - NOT_FLAGGED
+        - PHOTO_OUTSIDE_EVENT
+    BulkEmailResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          description: Household ids by outcome; one request sends at most 50 emails
+          properties:
+            sent: { $ref: '#/components/schemas/UuidList' }
+            skipped: { $ref: '#/components/schemas/UuidList' }
+            noEmail: { $ref: '#/components/schemas/UuidList' }
+            deferred: { $ref: '#/components/schemas/UuidList' }
+            dailyLimitReached:
+              type: boolean
+              description: When false, call again now with the deferred ids; when true, try the next day
 
     # ── people ──
     User:
@@ -1819,6 +1982,7 @@ components:
         name: { type: string, maxLength: 100 }
         brideName: { type: string, maxLength: 60 }
         groomName: { type: string, maxLength: 60 }
+        city: { type: [string, 'null'], maxLength: 60 }
         welcomeMessage: { type: [string, 'null'], maxLength: 300 }
     WeddingPatch:
       type: object
@@ -1826,6 +1990,7 @@ components:
         name: { type: string, maxLength: 100 }
         brideName: { type: string, maxLength: 60 }
         groomName: { type: string, maxLength: 60 }
+        city: { type: [string, 'null'], maxLength: 60 }
         welcomeMessage: { type: [string, 'null'], maxLength: 300 }
     Wedding:
       allOf:
@@ -1833,7 +1998,14 @@ components:
         - type: object
           properties:
             id: { $ref: '#/components/schemas/Uuid' }
+            dateRange: { $ref: '#/components/schemas/DateRange' }
             updatedAt: { $ref: '#/components/schemas/Timestamp' }
+    DateRange:
+      type: [object, 'null']
+      description: Earliest and latest dated event, in IST; null while no event has a date
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
     WeddingResponse:
       type: object
       properties:
@@ -1844,12 +2016,20 @@ components:
         accepted: { type: integer }
         declined: { type: integer }
         pending: { type: integer }
+        peopleInvited: { type: integer, description: Total expected headcount for the event }
         peopleAccepted: { type: integer }
     DueSoonItem:
       type: object
+      description: Unvoided booking with a balance, overdue or due in the next 30 days
       properties:
         bookingId: { $ref: '#/components/schemas/Uuid' }
+        title: { type: string }
         vendor: { type: string }
+        event:
+          description: null means General
+          oneOf:
+            - $ref: '#/components/schemas/PersonRef'
+            - type: 'null'
         balancePaise: { $ref: '#/components/schemas/Paise' }
         nextDueDate: { type: string, format: date }
     MoneyTotals:
@@ -1869,12 +2049,27 @@ components:
               id: { $ref: '#/components/schemas/Uuid' }
               name: { type: string }
               startsAt: { type: [string, 'null'], format: date-time }
+              venueName: { type: [string, 'null'] }
+              managers:
+                type: array
+                items: { $ref: '#/components/schemas/PersonRef' }
+              openTasks: { type: integer, description: Tasks not Done }
         tasks:
           type: object
           properties:
             notStarted: { type: integer }
             inProgress: { type: integer }
             done: { type: integer }
+            overdue: { type: integer, description: Not Done and due before today (IST) }
+            dueThisWeek: { type: integer, description: Not Done and due today or in the next 6 days (IST) }
+        guests:
+          type: object
+          description: Wedding-wide; each household counts once, at its largest event headcount
+          properties:
+            households: { type: integer }
+            householdsPending: { type: integer, description: Households with at least one unanswered event }
+            peopleInvited: { type: integer }
+            peopleAccepted: { type: integer }
         rsvp:
           type: array
           items:
@@ -1884,14 +2079,18 @@ components:
                   eventId: { $ref: '#/components/schemas/Uuid' }
               - $ref: '#/components/schemas/RsvpTotals'
         finance: { $ref: '#/components/schemas/MoneyTotals' }
+        attention:
+          type: object
+          properties:
+            flaggedEntries: { type: integer }
+            photosPending: { type: integer }
         dueSoon:
           type: array
           items: { $ref: '#/components/schemas/DueSoonItem' }
 
     # ── events and tasks ──
-    EventInput:
+    EventPatch:
       type: object
-      required: [name]
       properties:
         name: { type: string, maxLength: 60 }
         startsAt: { type: [string, 'null'], format: date-time }
@@ -1904,6 +2103,11 @@ components:
           format: uri
           description: A YouTube link
         sortOrder: { type: integer }
+    EventInput:
+      allOf:
+        - $ref: '#/components/schemas/EventPatch'
+        - type: object
+          required: [name]
     Event:
       allOf:
         - $ref: '#/components/schemas/EventInput'
@@ -1954,9 +2158,8 @@ components:
         meta: { $ref: '#/components/schemas/PageMeta' }
 
     # ── guests ──
-    HouseholdInput:
+    HouseholdPatch:
       type: object
-      required: [name, side, defaultHeadcount]
       properties:
         name: { type: string, maxLength: 100 }
         contactName: { type: [string, 'null'] }
@@ -1966,6 +2169,17 @@ components:
           pattern: '^\+[1-9][0-9]{7,14}$'
           description: E.164, e.g. +919876543210
         defaultHeadcount: { type: integer, minimum: 1 }
+        side: { $ref: '#/components/schemas/Side' }
+    HouseholdInput:
+      allOf:
+        - $ref: '#/components/schemas/HouseholdPatch'
+        - type: object
+          required: [name, side, defaultHeadcount]
+    HouseholdRef:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
         side: { $ref: '#/components/schemas/Side' }
     Household:
       allOf:
@@ -1980,7 +2194,7 @@ components:
             updatedAt: { $ref: '#/components/schemas/Timestamp' }
             invitations:
               type: array
-              description: Included on GET by id
+              description: Included on the list and on GET by id
               items: { $ref: '#/components/schemas/EventGuest' }
     HouseholdResponse:
       type: object
@@ -2006,14 +2220,18 @@ components:
         id: { $ref: '#/components/schemas/Uuid' }
         name: { type: string }
         isDefault: { type: boolean }
-    VendorInput:
+    VendorPatch:
       type: object
-      required: [name]
       properties:
         name: { type: string, maxLength: 100 }
         phone: { type: [string, 'null'] }
         defaultCategoryId: { $ref: '#/components/schemas/NullableUuid' }
         notes: { type: [string, 'null'], maxLength: 1000 }
+    VendorInput:
+      allOf:
+        - $ref: '#/components/schemas/VendorPatch'
+        - type: object
+          required: [name]
     Vendor:
       allOf:
         - $ref: '#/components/schemas/VendorInput'
@@ -2099,7 +2317,7 @@ components:
         id: { type: integer }
         target: { type: string, enum: [BOOKING, PAYMENT] }
         targetId: { $ref: '#/components/schemas/Uuid' }
-        action: { type: string, enum: [CREATE, UPDATE, FLAG, VOID] }
+        action: { type: string, enum: [CREATE, UPDATE, FLAG, UNFLAG, VOID] }
         field: { type: [string, 'null'] }
         oldValue: {}
         newValue: {}
@@ -2177,12 +2395,9 @@ components:
           properties:
             brideName: { type: string }
             groomName: { type: string }
+            city: { type: [string, 'null'] }
             welcomeMessage: { type: [string, 'null'] }
-            dateRange:
-              type: [object, 'null']
-              properties:
-                from: { type: string, format: date }
-                to: { type: string, format: date }
+            dateRange: { $ref: '#/components/schemas/DateRange' }
         events:
           type: array
           items:
@@ -2200,7 +2415,9 @@ components:
                 type: object
                 properties:
                   status: { $ref: '#/components/schemas/RsvpStatus' }
-                  canRespond: { type: boolean }
+                  canRespond:
+                    type: boolean
+                    description: False once answered, within 36 hours of the start, or while the event has no date
                   closesAt: { type: [string, 'null'], format: date-time }
               photoCount: { type: integer }
 

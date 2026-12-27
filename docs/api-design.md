@@ -63,13 +63,15 @@ Every success is wrapped in `data`; every failure in `error`. The frontend check
 | --- | --- |
 | 200 OK | Read or update succeeded |
 | 201 Created | A new record was created; body holds it |
+| 202 Accepted | Bulk email accepted; the body lists what was sent and what is deferred |
 | 204 No Content | Succeeded with nothing to return (logout, delete) |
 | 302 Found | Zip download redirect |
 | 400 Bad Request | Validation failed |
 | 401 Unauthorized | Not logged in, or access token expired |
 | 403 Forbidden | Logged in and a member, but this role can't do this |
 | 404 Not Found | Doesn't exist, or the user isn't a member of that wedding |
-| 409 Conflict | Stale edit, duplicate, or a state rule blocks it |
+| 409 Conflict | Stale edit or duplicate |
+| 410 Gone | Member invite link expired or revoked |
 | 422 Unprocessable | Request is valid but breaks a business rule |
 | 429 Too Many Requests | Rate limit hit; `Retry-After` header says when to retry |
 | 500 Internal Error | Bug; logged on the server, generic message to the user |
@@ -85,15 +87,36 @@ Every success is wrapped in `data`; every failure in `error`. The frontend check
 | FORBIDDEN | 403 | Role not allowed |
 | NOT\_FOUND | 404 | Record missing, archived, or outside the user's wedding |
 | STALE\_UPDATE | 409 | `updatedAt` didn't match; `details.current` holds the latest record |
-| ALREADY\_EXISTS | 409 | e.g. vendor name or category already in this wedding |
+| ALREADY\_EXISTS | 409 | e.g. vendor name or category already in this wedding, or everyone has already been thanked |
 | INVITE\_EXPIRED | 410 | Member invite link expired or revoked |
 | TOKEN\_INVALID | 400 | Password reset token missing, used or expired |
 | RSVP\_CLOSED | 422 | Within 36 hours of the event |
 | RSVP\_ALREADY\_SUBMITTED | 422 | Guest already answered this event |
 | PHOTO\_LIMIT\_REACHED | 422 | Album is at its photo cap |
-| MANAGER\_HAS\_OPEN\_TASKS | 422 | Reassign open tasks before removing a manager; `details.taskIds` lists them |
+| MANAGER\_HAS\_OPEN\_TASKS | 422 | Reassign open tasks before removing a manager or admin; `details.taskIds` lists them |
+| RULE\_VIOLATION | 422 | Any other business rule; `details.rule` names it (table below) |
 | RATE\_LIMITED | 429 | Too many requests |
 | INTERNAL | 500 | Unexpected error |
+
+**Rules behind `RULE_VIOLATION`**
+
+```json
+{ "error": { "code": "RULE_VIOLATION", "message": "This booking is voided.", "details": { "rule": "BOOKING_VOIDED" } } }
+```
+
+| `details.rule` | When |
+| --- | --- |
+| LAST\_ADMIN | Removing the wedding's only admin |
+| INVITE\_EMAIL\_MISMATCH | The logged-in user's email isn't the one the member invite was sent to |
+| NOT\_A\_MANAGER | Setting someone as an event's manager who isn't a MANAGER member |
+| ASSIGNEE\_NOT\_ALLOWED | The task's assignee is neither a manager of that event nor an admin |
+| GUEST\_ALREADY\_REPLIED | Removing a household from an event it has already answered |
+| EVENTS\_NOT\_FINISHED | Sending thank-yous before the last event has started, or while no event has a date |
+| BOOKING\_VOIDED | Changing, flagging or voiding a voided booking, or adding or changing its payments |
+| PAYMENT\_VOIDED | Changing, flagging or voiding a voided payment |
+| ALREADY\_FLAGGED | Flagging an entry that is already flagged |
+| NOT\_FLAGGED | Dismissing a flag on an entry that has none |
+| PHOTO\_OUTSIDE\_EVENT | A `publicId` isn't inside this event's folder |
 
 Users outside a wedding get `NOT_FOUND` rather than `FORBIDDEN`, so nobody can learn which wedding IDs exist.
 
@@ -110,7 +133,7 @@ Three cross-cutting rules: how lists page, how simultaneous edits are caught, an
 
 ### Concurrent edits (optimistic locking)
 
-Every `PATCH` body must include the `updatedAt` the client last saw:
+Every `PATCH` body must include the `updatedAt` the client last saw. Every other field is optional; only the fields sent are changed:
 
 ```json
 { "updatedAt": "2027-01-10T08:15:00.000Z", "totalPaise": 32000000 }
@@ -124,8 +147,21 @@ The server updates only if the row's `updatedAt` still matches, in one statement
 | --- | --- |
 | Send invites | Households emailed in the last 10 minutes are skipped and listed in `skipped` |
 | Guest RSVP | Same answer again returns 200 with no change; a different answer returns `RSVP_ALREADY_SUBMITTED` |
-| Thank-you email | Sent once per wedding; a repeat returns 409 unless `?resend=true` |
+| Thank-you email | Sent once per household; when everyone with an email has been thanked, a repeat returns `409 ALREADY_EXISTS` unless `?resend=true` |
+| Refresh | A token replaced in the last 30 seconds is still accepted, so two tabs refreshing together don't log the user out |
 | Create (POST) | Not deduplicated; the UI disables the submit button while a request is in flight |
+
+### Bulk email
+
+Invitations, event updates and thank-yous share one result shape, because the email account has a daily limit:
+
+```json
+{ "data": { "sent": ["…"], "skipped": ["…"], "noEmail": ["…"], "deferred": ["…"], "dailyLimitReached": false } }
+```
+
+- All lists hold household ids. `skipped` were emailed too recently or already thanked. `noEmail` need the link or WhatsApp.
+- One request sends at most 50 emails; the rest come back in `deferred`. The client calls again with the deferred ids until `deferred` is empty or `dailyLimitReached` is true.
+- When `dailyLimitReached` is true, the admin sends the deferred households the next day. The limit counts all emails in the last 24 hours, and bulk email stops at 400 so password resets and member invites still go out.
 
 ## Auth
 
@@ -154,7 +190,9 @@ Password: at least 8 characters. An email already in use returns `409 ALREADY_EX
 
 **POST /auth/login** → 200, sets cookies. Body `{ "email", "password" }`. Wrong details return `401 INVALID_CREDENTIALS`.
 
-**POST /auth/refresh** → 204, sets a new cookie pair. A reused refresh token returns `401 SESSION_EXPIRED` and revokes all of that user's sessions.
+**POST /auth/refresh** → 204, sets a new cookie pair. A reused refresh token returns `401 SESSION_EXPIRED` and revokes all of that user's sessions. Exception: a token replaced by rotation less than 30 seconds ago gets a new pair instead. Tokens revoked by logout or password reset get no grace period.
+
+The client runs only one refresh at a time: requests that get a 401 while a refresh is running wait for it, then retry once.
 
 **POST /auth/logout** → 204, clears cookies.
 
@@ -200,11 +238,13 @@ Creating a wedding makes the caller its first admin and seeds five events and ei
 
 ```json
 // request
-{ "name": "Priya & Arjun", "brideName": "Priya", "groomName": "Arjun", "welcomeMessage": null }
+{ "name": "Priya & Arjun", "brideName": "Priya", "groomName": "Arjun", "city": "Pune", "welcomeMessage": null }
 // response 201
 { "data": { "id": "…", "name": "Priya & Arjun", "brideName": "Priya", "groomName": "Arjun",
-            "welcomeMessage": null, "updatedAt": "…" } }
+            "city": "Pune", "welcomeMessage": null, "dateRange": null, "updatedAt": "…" } }
 ```
+
+`city` is optional. `dateRange` is `{ "from", "to" }` in IST, computed from the earliest and latest dated event, or `null` while no event has a date.
 
 **POST W/invites**
 
@@ -216,23 +256,31 @@ Creating a wedding makes the caller its first admin and seeds five events and ei
 
 **GET /invites/{token}** shows the invite page: wedding name, role, who invited, and whether the email already has an account. Expired or revoked links return `410 INVITE_EXPIRED`.
 
-**POST /invites/{token}/accept.** A logged-in user whose email matches sends an empty body. A new user sends `{ "name", "password" }`; the account is created and cookies are set. Either way, the membership and event assignments are created.
+**POST /invites/{token}/accept.** A logged-in user whose email matches sends an empty body; a different email returns `422 RULE_VIOLATION` (`INVITE_EMAIL_MISMATCH`). A new user sends `{ "name", "password" }`; the account is created and cookies are set. Either way, the membership and event assignments are created.
 
-**DELETE W/members/{userId}.** A manager with open tasks returns `422 MANAGER_HAS_OPEN_TASKS`; reassign first. Removing the last admin is refused with `422`.
+**DELETE W/members/{userId}.** A manager or admin with open tasks returns `422 MANAGER_HAS_OPEN_TASKS`; reassign first. Removing the last admin returns `422 RULE_VIOLATION` (`LAST_ADMIN`).
 
 **GET W/dashboard**
 
 ```json
 {
   "data": {
-    "upcomingEvents": [{ "id": "…", "name": "Haldi", "startsAt": "…" }],
-    "tasks": { "notStarted": 12, "inProgress": 5, "done": 30 },
-    "rsvp": [{ "eventId": "…", "accepted": 40, "declined": 3, "pending": 18, "peopleAccepted": 152 }],
+    "upcomingEvents": [{ "id": "…", "name": "Haldi", "startsAt": "…", "venueName": "Sharma residence",
+                         "managers": [{ "id": "…", "name": "Rahul" }], "openTasks": 2 }],
+    "tasks": { "notStarted": 12, "inProgress": 5, "done": 30, "overdue": 3, "dueThisWeek": 5 },
+    "guests": { "households": 214, "householdsPending": 38, "peopleInvited": 620, "peopleAccepted": 412 },
+    "rsvp": [{ "eventId": "…", "accepted": 40, "declined": 3, "pending": 18, "peopleInvited": 230, "peopleAccepted": 152 }],
     "finance": { "bookedPaise": 250000000, "paidPaise": 120000000, "balancePaise": 130000000 },
-    "dueSoon": [{ "bookingId": "…", "vendor": "Sharma Caterers", "balancePaise": 15000000, "nextDueDate": "2027-01-20" }]
+    "attention": { "flaggedEntries": 2, "photosPending": 24 },
+    "dueSoon": [{ "bookingId": "…", "title": "Sangeet dinner, 300 guests", "vendor": "Sharma Caterers",
+                  "event": { "id": "…", "name": "Sangeet" }, "balancePaise": 15000000, "nextDueDate": "2027-01-20" }]
   }
 }
 ```
+
+- `openTasks`, `overdue` and `dueThisWeek` count tasks that aren't Done. Overdue means the due date is before today; `dueThisWeek` covers today and the next 6 days, both in IST.
+- **Counting people.** Headcount is per event, so wedding-wide people counts take each household once, at its largest event headcount. `peopleAccepted` does the same over accepted events only. `householdsPending` counts households with at least one unanswered event.
+- `dueSoon` lists unvoided bookings with a balance that are overdue or due in the next 30 days, soonest first. `event` is `null` for General. The daily reminder email uses its own 3-day window.
 
 ## Events and tasks
 
@@ -246,12 +294,12 @@ Managers see only their assigned events; every other event is a 404 for them.
 | PATCH | E | A | 200 event |
 | DELETE | E | A | 204, archives it |
 | PUT | E/managers | A | 200 manager list |
-| POST | E/notify-update | A | 202, emails queued |
+| POST | E/notify-update | A | 202 bulk email result |
 | GET | E/tasks | A, M | 200 list |
 | POST | E/tasks | A | 201 task |
-| PATCH | W/tasks/{taskId} | A, M (assignee) | 200 task |
+| PATCH | W/tasks/{taskId} | A, M (own task) | 200 task |
 | DELETE | W/tasks/{taskId} | A | 204 |
-| GET | W/tasks | A, M | 200 tasks across events (M: own events) |
+| GET | W/tasks | A, M | 200 tasks across events (M: all tasks in own events) |
 
 **Event object**
 
@@ -261,22 +309,22 @@ Managers see only their assigned events; every other event is a 404 for them.
   "venueName": "Leela Gardens", "venueAddress": "MG Road, Pune",
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=Leela%20Gardens%20Pune",
   "dressCode": "Indo-western", "streamUrl": null, "sortOrder": 3,
-  "managers": [{ "userId": "…", "name": "Rahul" }], "updatedAt": "…"
+  "managers": [{ "id": "…", "name": "Rahul" }], "archivedAt": null, "updatedAt": "…"
 }
 ```
 
 If `mapUrl` is empty but `venueAddress` is set, the server builds the Google Maps search link. `streamUrl` must be a YouTube URL; the server stores the video ID it extracts.
 
-**PUT E/managers** replaces the whole manager list: `{ "userIds": ["…", "…"] }`. Each user must be a MANAGER member. Removing someone with open tasks in this event returns `422 MANAGER_HAS_OPEN_TASKS`.
+**PUT E/managers** replaces the whole manager list: `{ "userIds": ["…", "…"] }`. Each user must be a MANAGER member, otherwise `422 RULE_VIOLATION` (`NOT_A_MANAGER`). Removing someone with open tasks in this event returns `422 MANAGER_HAS_OPEN_TASKS`.
 
-**POST E/notify-update** emails invited, non-archived households with an email address. Body `{ "note": "Venue changed due to rain" }` (optional).
+**POST E/notify-update** emails invited, non-archived households with an email address. Body `{ "note": "Venue changed due to rain", "householdIds": […] }`, both optional. Send `householdIds` to retry deferred households. `skipped` is always empty here.
 
 **Tasks**
 
-- Create: `{ "title", "description", "assigneeId", "dueDate" }`. The assignee must manage this event.
+- Create: `{ "title", "description", "assigneeId", "dueDate" }`. The assignee must manage this event or be an admin, otherwise `422 RULE_VIOLATION` (`ASSIGNEE_NOT_ALLOWED`).
 - Filters: `?status=`, `?assigneeId=`, `?eventId=` (on W/tasks), `?sort=dueDate`.
-- A manager's PATCH may change only `status`; any other field returns `403 FORBIDDEN`.
-- Admins may PATCH every field, including reassigning a task whose `assigneeId` is null.
+- Managers see every task in their events but may update only their own. Their PATCH may change only `status`; any other field, or someone else's task, returns `403 FORBIDDEN`.
+- Admins may PATCH every field, including the assignee.
 
 ## Guests and invitations
 
@@ -291,11 +339,12 @@ Admins manage the master list of households; managers work through their event's
 | DELETE | W/households/{hid} | A | 204, archives it |
 | POST | W/households/{hid}/regenerate-link | A | 200 `{ inviteUrl }` |
 | GET | E/guests | A, M | 200 event guest list + totals |
+| GET | E/guests/search | A, M | 200 households not yet in this event |
 | POST | E/guests | A, M | 201 invitation (new or existing household) |
 | PATCH | E/guests/{hid} | A, M | 200 invitation |
 | DELETE | E/guests/{hid} | A | 204, removes the household from this event if it hasn't replied |
-| POST | W/invitations/send | A | 200 `{ sent, skipped, noEmail }` |
-| POST | W/thank-you | A | 202, emails queued |
+| POST | W/invitations/send | A | 200 bulk email result |
+| POST | W/thank-you | A | 202 bulk email result |
 
 **Household object** (admins and managers only; guests never see `side`)
 
@@ -315,31 +364,53 @@ Admins manage the master list of households; managers work through their event's
   "phone": "+919876543210", "events": [{ "eventId": "…" }, { "eventId": "…", "headcount": 2 }] }
 ```
 
-An event without `headcount` uses `defaultHeadcount`. Filters on the list: `?side=`, `?eventId=`, `?q=` (name search).
+An event without `headcount` uses `defaultHeadcount`. Filters on the list: `?side=`, `?eventId=`, `?rsvpStatus=`, `?q=` (name search). `rsvpStatus` matches households with at least one event in that status, or only the given event when combined with `eventId`.
+
+**GET W/households** returns each household with its `invitations`, one per event, so the list can show events and replies without extra calls. `meta.totals.peopleInvited` counts people across every household that matches the filters:
+
+```json
+{ "data": [
+    { "id": "…", "name": "Sharma family", "…": "…",
+      "invitations": [{ "householdId": "…", "eventId": "…", "headcount": 4, "rsvpStatus": "ACCEPTED", "…": "…" }] }
+  ],
+  "meta": { "page": 1, "limit": 50, "total": 214, "totals": { "peopleInvited": 620 } } }
+```
 
 **POST E/guests (manager adding to their event)**
 
 - Existing household: `{ "householdId": "…", "headcount": 3 }`
 - New household: the same fields as POST W/households, without `events`; it is invited to this event only.
 
+**GET E/guests/search?q=shar** helps managers find a household that already exists instead of adding it twice. It searches every household in the wedding by name, leaves out archived ones and those already in this event, and returns at most 20 matches. `q` needs at least 2 characters.
+
+```json
+{ "data": [{ "id": "…", "name": "Sharma family", "side": "BRIDE" }] }
+```
+
 **GET E/guests**
 
 ```json
 { "data": [
-    { "householdId": "…", "name": "Sharma family", "side": "BRIDE", "headcount": 4,
-      "rsvpStatus": "ACCEPTED", "respondedAt": "…", "respondedBy": "GUEST" }
+    { "householdId": "…", "eventId": "…", "name": "Sharma family", "side": "BRIDE", "headcount": 4,
+      "rsvpStatus": "ACCEPTED", "respondedAt": "…", "respondedBy": "GUEST", "updatedAt": "…" }
   ],
   "meta": { "page": 1, "limit": 50, "total": 61,
-            "totals": { "accepted": 40, "declined": 3, "pending": 18, "peopleAccepted": 152 } } }
+            "totals": { "accepted": 40, "declined": 3, "pending": 18, "peopleInvited": 230, "peopleAccepted": 152 } } }
 ```
 
-**PATCH E/guests/{hid}** `{ "headcount": 5 }` or `{ "rsvpStatus": "ACCEPTED" }`. Staff can set RSVP even after the guest answered or the 36-hour cutoff passed; the change records who made it.
+`accepted`, `declined` and `pending` count households; the `people` totals add up headcounts for this event.
 
-**POST W/invitations/send** `{ "householdIds": […] }` or `{ "all": true }`. Emails go out in batches. The response lists households `sent`, `skipped` (emailed in the last 10 minutes) and `noEmail` (share those by link or WhatsApp).
+**PATCH E/guests/{hid}** `{ "updatedAt": "…", "headcount": 5 }` or `{ "updatedAt": "…", "rsvpStatus": "ACCEPTED" }`. Staff can set RSVP even after the guest answered or the 36-hour cutoff passed; the change records who made it.
+
+**DELETE E/guests/{hid}** returns `422 RULE_VIOLATION` (`GUEST_ALREADY_REPLIED`) once the household has answered.
+
+**POST W/invitations/send** `{ "householdIds": […] }` or `{ "all": true }`, answered with the bulk email result. `all` means every household never invited by email, so repeating it the next day continues where the limit stopped it. To send an invitation again, pass its household id; households emailed in the last 10 minutes are `skipped`.
+
+**POST W/thank-you** `{ "message": "…", "householdIds": […] }`, both optional. Allowed once the last dated event has started (`EVENTS_NOT_FINISHED` before that). Without `householdIds` it goes to every household not yet thanked. `?resend=true` includes households already thanked, except those emailed in the last 10 minutes; pass the deferred ids to continue a resend.
 
 ## Finance
 
-Vendors are admin-managed; bookings and payments can be added by managers for their own event. Every create, edit, flag and void writes the audit log in the same transaction.
+Vendors are admin-managed; bookings and payments can be added by managers for their own event. Every create, edit, flag, cleared flag and void writes the audit log in the same transaction.
 
 | Method | Path | Access | Returns |
 | --- | --- | --- | --- |
@@ -349,16 +420,19 @@ Vendors are admin-managed; bookings and payments can be added by managers for th
 | POST | W/vendors | A | 201 vendor |
 | PATCH | W/vendors/{vid} | A | 200 vendor |
 | DELETE | W/vendors/{vid} | A | 204, archives it |
+| POST | W/vendors/{vid}/restore | A | 200 vendor, no longer archived |
 | GET | W/bookings | A, M | 200 list; managers get own events only |
 | POST | W/bookings | A, M (own event) | 201 booking |
 | GET | W/bookings/{bid} | A, M (own event) | 200 booking with payments |
 | PATCH | W/bookings/{bid} | A | 200 booking |
 | POST | W/bookings/{bid}/void | A | 200 booking |
 | POST | W/bookings/{bid}/flag | M (own entry) | 200 booking |
+| POST | W/bookings/{bid}/dismiss-flag | A | 200 booking |
 | POST | W/bookings/{bid}/payments | A, M (own event) | 201 payment |
 | PATCH | W/payments/{pid} | A | 200 payment |
 | POST | W/payments/{pid}/void | A | 200 payment |
 | POST | W/payments/{pid}/flag | M (own entry) | 200 payment |
+| POST | W/payments/{pid}/dismiss-flag | A | 200 payment |
 | GET | W/bookings/{bid}/audit | A | 200 audit entries, oldest first |
 | GET | W/finance/flags | A | 200 flagged bookings and payments |
 | GET | W/finance/summary | A | 200 totals and breakdowns |
@@ -396,7 +470,11 @@ Vendors are admin-managed; bookings and payments can be added by managers for th
 
 **POST W/bookings/{bid}/payments** `{ "amountPaise", "paidOn", "mode", "receiptPublicId", "note" }`. Admins may also send `payer`. A payment larger than the remaining balance is allowed (tips, extras) but returned with `"warning": "OVERPAID"`.
 
-**Void and flag** bodies are `{ "reason": "Duplicate entry" }`, required, at most 300 characters. Voiding a booking also hides its payments from all totals.
+**Void, flag and dismiss-flag** bodies are `{ "reason": "Duplicate entry" }`, required, at most 300 characters. Voiding a booking also hides its payments from all totals.
+
+**Clearing a flag.** A flag clears when an admin edits the entry, voids it, or dismisses the flag because the entry was right. Each of these writes an `UNFLAG` audit row next to any `UPDATE` or `VOID` rows. Setting only `payer` doesn't clear a flag, since it corrects nothing the manager entered.
+
+**Archived vendors** keep their name. Creating or renaming a vendor to an archived vendor's name returns `409 ALREADY_EXISTS` with `details.archivedVendorId`, so the UI can offer to restore it.
 
 **Filters on GET W/bookings:** `?eventId=` (`general` for General), `?vendorId=`, `?categoryId=`, `?flagged=true`, `?dueBefore=2027-02-01`, `?sort=nextDueDate`.
 
@@ -405,15 +483,15 @@ Vendors are admin-managed; bookings and payments can be added by managers for th
 ```json
 { "data": {
     "totals": { "bookedPaise": 250000000, "paidPaise": 120000000, "balancePaise": 130000000 },
-    "byCategory": [{ "categoryId": "…", "name": "Food and beverages", "bookedPaise": …, "paidPaise": … }],
-    "byEvent":    [{ "eventId": null, "name": "General", "bookedPaise": …, "paidPaise": … }],
-    "byVendor":   [{ "vendorId": "…", "name": "Sharma Caterers", "bookedPaise": …, "paidPaise": … }],
+    "byCategory": [{ "id": "…", "name": "Food and beverages", "bookedPaise": …, "paidPaise": … }],
+    "byEvent":    [{ "id": null, "name": "General", "bookedPaise": …, "paidPaise": … }],
+    "byVendor":   [{ "id": "…", "name": "Sharma Caterers", "bookedPaise": …, "paidPaise": … }],
     "byPayer":    [{ "payer": "BRIDE_FAMILY", "paidPaise": … }, { "payer": null, "paidPaise": … }],
-    "dueSoon":    [{ "bookingId": "…", "vendor": "…", "balancePaise": …, "nextDueDate": "…" }]
+    "dueSoon":    [{ "bookingId": "…", "title": "…", "vendor": "…", "event": { "id": "…", "name": "…" }, "balancePaise": …, "nextDueDate": "…" }]
 } }
 ```
 
-`payer: null` groups payments whose payer an admin hasn't set yet.
+`id` is the category, event or vendor id; `id: null` in `byEvent` is General. `payer: null` groups payments whose payer an admin hasn't set yet. `dueSoon` follows the same rule as the dashboard.
 
 **Audit entry**
 
@@ -422,6 +500,8 @@ Vendors are admin-managed; bookings and payments can be added by managers for th
   "oldValue": 500000, "newValue": 5000000, "changedBy": { "id": "…", "name": "Priya" }, "changedAt": "…" }
 ```
 
+`action` is `CREATE`, `UPDATE`, `FLAG`, `UNFLAG` or `VOID`. For `UNFLAG`, `oldValue` keeps the flag (`{ "at", "by", "reason" }`) and `newValue` is the dismissal `{ "reason" }`, or `null` when an edit or void cleared it.
+
 ## Photos and uploads
 
 Files never pass through the API. The API signs an upload, the browser sends the file straight to Cloudinary, then the API records the result.
@@ -429,7 +509,7 @@ Files never pass through the API. The API signs an upload, the browser sends the
 | Method | Path | Access | Returns |
 | --- | --- | --- | --- |
 | POST | W/uploads/sign | A, M, P | 200 signed upload parameters |
-| GET | E/photos | A, M, P | 200 list; `?status=PENDING\|APPROVED` |
+| GET | E/photos | A, M (approved only), P (own uploads) | 200 list; `?status=PENDING\|APPROVED` |
 | POST | E/photos | A, P | 201 photo records |
 | POST | E/photos/approve | A | 200 `{ approved }` |
 | DELETE | E/photos/{photoId} | A | 204, deletes the file and the row |
@@ -443,11 +523,12 @@ Files never pass through the API. The API signs an upload, the browser sends the
 { "data": { "uploadUrl": "https://api.cloudinary.com/v1_1/<cloud>/image/upload",
             "params": { "api_key": "…", "timestamp": 1797000000, "folder": "weddings/<wid>/events/<eid>",
                         "signature": "…" },
-            "remainingInAlbum": 412 } }
+            "remainingInAlbum": 212 } }
 ```
 
 - `PHOTO` is for admins and photographers; managers may sign `RECEIPT` only. Signatures are valid for 10 minutes.
-- The server refuses to sign when the album is full (`422 PHOTO_LIMIT_REACHED`).
+- An album holds at most 300 photos. The server refuses to sign when it is full (`422 PHOTO_LIMIT_REACHED`).
+- Photos are images only, at most 10 MB. The browser resizes larger files before uploading; that uploaded file is what guests download.
 - Receipts go to `weddings/<wid>/receipts`; images and PDFs only, at most 10 MB.
 
 **POST E/photos** after the uploads finish (up to 100 per call):
@@ -456,7 +537,9 @@ Files never pass through the API. The API signs an upload, the browser sends the
 { "photos": [{ "publicId": "weddings/…/abc123", "width": 4000, "height": 6000, "bytes": 2400000 }] }
 ```
 
-The server checks each `publicId` is inside this event's folder before saving it as PENDING.
+The server checks each `publicId` is inside this event's folder before saving it as PENDING; otherwise it returns `422 RULE_VIOLATION` (`PHOTO_OUTSIDE_EVENT`).
+
+**GET E/photos.** Admins see every photo. Photographers see only their own uploads, in any status. Managers see only APPROVED photos; asking for `?status=PENDING` returns `403 FORBIDDEN`.
 
 **POST E/photos/approve** `{ "photoIds": […] }` or `{ "all": true }` for every pending photo in the album.
 
@@ -487,7 +570,7 @@ Guest routes need no login; the token in the URL is the only key. They are rate-
 ```json
 { "data": {
     "household": { "name": "Sharma family" },
-    "wedding": { "brideName": "Priya", "groomName": "Arjun", "welcomeMessage": "…",
+    "wedding": { "brideName": "Priya", "groomName": "Arjun", "city": "Pune", "welcomeMessage": "…",
                  "dateRange": { "from": "2027-02-12", "to": "2027-02-15" } },
     "events": [
       { "id": "…", "name": "Sangeet", "startsAt": "…", "venueName": "Leela Gardens",
@@ -498,7 +581,7 @@ Guest routes need no login; the token in the URL is the only key. They are rate-
     ] } }
 ```
 
-This response never includes `side`, headcount, other guests, or anything financial. `canRespond` is false once answered or within 36 hours of the event.
+This response never includes `side`, headcount, other guests, or anything financial. `canRespond` is false once answered or within 36 hours of the event. An event with no date yet has `startsAt: null`, `closesAt: null` and `canRespond: false`; the page shows "Date to be announced", and an answer sent anyway gets the outcome `RSVP_CLOSED`.
 
 **POST /public/invite/{token}/rsvp**
 
@@ -518,20 +601,20 @@ Outcomes: `SAVED`, `UNCHANGED` (same answer repeated), `RSVP_CLOSED`, `RSVP_ALRE
 
 **Photos and zip** follow the same token rules and return only APPROVED photos of an event the household is invited to.
 
-**GET /cron/reminders** is called by Vercel Cron once a day with `Authorization: Bearer <CRON_SECRET>`. Any other caller gets 401. It emails admins about balances due within 3 days and deletes old rate-limit rows.
+**GET /cron/reminders** is called by Vercel Cron once a day with `Authorization: Bearer <CRON_SECRET>`. Any other caller gets 401. It emails admins about balances due within 3 days and deletes rate-limit rows older than two days.
 
 ## OpenAPI spec and tooling
 
-`openapi.yaml` (OpenAPI 3.1) describes all 71 operations, and passes `redocly lint` with no errors. This doc explains the design; the spec is the exact contract.
+`openapi.yaml` (OpenAPI 3.1) describes all 75 operations, and passes `redocly lint` with no errors. This doc explains the design; the spec is the exact contract.
 
-**Where it lives:** `server/openapi.yaml`, committed with the code. Any change to an endpoint changes the spec in the same pull request.
+**Where it lives:** `docs/openapi.yaml`, committed with the code. Any change to an endpoint changes the spec in the same pull request.
 
 **What it gives you**
 
-- **Interactive docs.** Serve the spec at `/api/docs` with Swagger UI or Redoc, so anyone can browse and try every endpoint. A static Redoc page (`api-docs.html`) is already built from it.
+- **Interactive docs.** Serve the spec at `/api/docs` with Swagger UI or Redoc, so anyone can browse and try every endpoint. A static Redoc page (`api-docs.html`) is built from it; rebuild it whenever the spec changes with `npx @redocly/cli build-docs docs/openapi.yaml -o docs/api-docs.html`.
 - **Typed frontend client.** `openapi-typescript` turns the spec into TypeScript types, and each `operationId` (`createBooking`, `submitRsvp`) becomes a function name.
 - **Contract tests.** Integration tests can check that real responses match the spec.
-- **CI check.** Add `npx @redocly/cli lint openapi.yaml` to the GitHub Actions workflow so a broken spec fails the build.
+- **CI check.** Add `npx @redocly/cli lint docs/openapi.yaml` to the GitHub Actions workflow so a broken spec fails the build.
 
 **Keeping spec and code in step.** The Zod schemas in `shared/` are what the server actually enforces. For v1, the spec is written by hand and kept beside them. A later step is to generate the spec from the Zod schemas with `@asteasolutions/zod-to-openapi`, so the two can never disagree.
 
