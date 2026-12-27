@@ -30,7 +30,7 @@ If something is missing or contradictory, stop and ask. Do not invent features t
 ## Commands (from the repo root)
 
 - `npm install` — install all workspaces
-- `npm run dev` — client and server together
+- `npm run dev` — client and server together, rebuilding `shared/` on change
 - `npm run build` — build all workspaces
 - `npm run lint` / `npm run typecheck` / `npm test` — must all pass before a task is done
 - `npm run format` / `npm run format:check` — Prettier (skips `docs/` and this file)

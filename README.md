@@ -21,7 +21,7 @@ Run these from the repo root.
 | Command                                  | What it does                               |
 | ---------------------------------------- | ------------------------------------------ |
 | `npm install`                            | Install all workspaces                     |
-| `npm run dev`                            | Run client and server together             |
+| `npm run dev`                            | Run client, server and the shared watcher  |
 | `npm run build`                          | Build every workspace                      |
 | `npm run lint`                           | Lint the whole repo with ESLint            |
 | `npm run typecheck`                      | Type-check every workspace                 |

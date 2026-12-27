@@ -8,12 +8,13 @@
     "node": ">=24"
   },
   "workspaces": [
+    "shared",
     "client",
-    "server",
-    "shared"
+    "server"
   ],
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail --names client,server --prefix-colors magenta,cyan \"npm run dev --workspace @mmm/client --if-present\" \"npm run dev --workspace @mmm/server --if-present\"",
+    "predev": "npm run build --workspace @mmm/shared",
+    "dev": "concurrently --kill-others-on-fail --names shared,client,server --prefix-colors yellow,magenta,cyan \"npm run dev --workspace @mmm/shared\" \"npm run dev --workspace @mmm/client --if-present\" \"npm run dev --workspace @mmm/server --if-present\"",
     "build": "npm run build --workspaces --if-present",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
