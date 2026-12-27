@@ -2,5 +2,8 @@
   "name": "@mmm/server",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@mmm/shared": "0.0.0"
+  }
 }
