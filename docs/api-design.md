@@ -565,6 +565,7 @@ Guest routes need no login; the token in the URL is the only key. They are rate-
 | GET | /public/invite/{token}/events/{eventId}/photos.zip | G | 302 to a Cloudinary zip URL |
 | GET | /cron/reminders | Cron secret | 200 `{ emailsSent }` |
 | GET | /health | Public | 200 `{ status, time }` |
+| GET | /health/db | Public | 200 `{ database }` |
 
 **GET /public/invite/{token}**
 
@@ -606,9 +607,11 @@ Outcomes: `SAVED`, `UNCHANGED` (same answer repeated), `RSVP_CLOSED`, `RSVP_ALRE
 
 **GET /health** needs no login and returns `{ "data": { "status": "ok", "time": "2027-02-14T13:30:00.000Z" } }`. It only shows that the API is running; it doesn't check the database.
 
+**GET /health/db** runs `SELECT 1` and returns `{ "data": { "database": "ok" } }`, or `500 INTERNAL` when the database can't be reached.
+
 ## OpenAPI spec and tooling
 
-`openapi.yaml` (OpenAPI 3.1) describes all 76 operations, and passes `redocly lint` with no errors. This doc explains the design; the spec is the exact contract.
+`openapi.yaml` (OpenAPI 3.1) describes all 77 operations, and passes `redocly lint` with no errors. This doc explains the design; the spec is the exact contract.
 
 **Where it lives:** `docs/openapi.yaml`, committed with the code. Any change to an endpoint changes the spec in the same pull request.
 
@@ -621,4 +624,4 @@ Outcomes: `SAVED`, `UNCHANGED` (same answer repeated), `RSVP_CLOSED`, `RSVP_ALRE
 
 **Keeping spec and code in step.** The Zod schemas in `shared/` are what the server actually enforces. For v1, the spec is written by hand and kept beside them. A later step is to generate the spec from the Zod schemas with `@asteasolutions/zod-to-openapi`, so the two can never disagree.
 
-**Known lint warnings (accepted):** no `license` field in `info`, and the zip endpoint has a 302 but no 2xx response, which is correct for a redirect. The health endpoint has no 4xx response, because it takes no input.
+**Known lint warnings (accepted):** no `license` field in `info`, and the zip endpoint has a 302 but no 2xx response, which is correct for a redirect. The two health endpoints have no 4xx response, because they take no input.

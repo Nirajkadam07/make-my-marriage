@@ -4,24 +4,36 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --clear-screen=false --include \"../shared/dist/**/*.js\" --env-file-if-exists=.env src/index.ts",
+    "dev": "node --watch --watch-preserve-output --import tsx --env-file-if-exists=.env src/index.ts",
     "build": "tsc --project tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/index.js",
     "test": "vitest run",
-    "typecheck": "tsc --project tsconfig.json"
+    "typecheck": "tsc --project tsconfig.json",
+    "prepare": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma generate && prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
     "@mmm/shared": "0.0.0",
+    "@prisma/adapter-neon": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
     "helmet": "^9.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.5",
     "@types/supertest": "^7.2.1",
+    "prisma": "^7.10.1",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",
     "vitest": "^5.1.2"

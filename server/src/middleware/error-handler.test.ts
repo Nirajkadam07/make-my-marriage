@@ -28,6 +28,17 @@ describe("errorHandler", () => {
     });
   });
 
+  it("sends money in details as a number", async () => {
+    const res = await get(() => {
+      throw new AppError("STALE_UPDATE", "Someone else changed this.", {
+        current: { totalPaise: 4000050n },
+      });
+    });
+
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ error: { details: { current: { totalPaise: 4000050 } } } });
+  });
+
   it("handles errors from async handlers", async () => {
     const res = await get(async () => {
       await Promise.resolve();

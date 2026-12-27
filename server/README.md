@@ -8,6 +8,19 @@ The Express 5 API for Make My Marriage, served under `/api/v1`. Endpoints are sp
 2. Run `npm run dev` from the repo root.
 3. Open <http://localhost:3000/api/v1/health>.
 
+## Database
+
+PostgreSQL on Neon, through Prisma 7. The tables are explained in [docs/database-design.md](../docs/database-design.md). `docs/schema.prisma` and `prisma/schema.prisma` must stay identical.
+
+The app connects with `DATABASE_URL` (pooled) and migrations with `DIRECT_URL`. To use a plain Postgres instead of Neon, set `DB_DRIVER=pg` and point both URLs at it.
+
+- **Changing the schema:** edit both copies, then run `npm run db:migrate -- --name what_changed`. Add `--create-only` to edit the SQL before it is applied.
+- **The Prisma client** is generated into `src/generated/` by `npm install` and `db:migrate`, and isn't committed.
+- **Demo data:** set `SEED_USER_PASSWORD` in `.env`, then run `npm run db:seed`.
+- **Tests** ignore `.env`. Database tests are skipped unless `DATABASE_URL` is set in the shell; use a throwaway database.
+
+Money is `BigInt` in Prisma and a number in JSON. `ok`, `created` and the error handler convert it.
+
 ## Structure
 
 | Path              | What it holds                                                               |
@@ -15,7 +28,7 @@ The Express 5 API for Make My Marriage, served under `/api/v1`. Endpoints are sp
 | `src/app.ts`      | `createApp()`: middleware order and module routes. Doesn't listen           |
 | `src/index.ts`    | Starts the app on `PORT` for local development                              |
 | `src/config/`     | `env`, the validated environment variables. Use it instead of `process.env` |
-| `src/lib/`        | `AppError`, `ok` / `created`, `validate`                                    |
+| `src/lib/`        | `prisma` (the only client), `AppError`, `ok` / `created`, `validate`        |
 | `src/middleware/` | Middleware shared by all modules, including the 404 and error handlers      |
 | `src/modules/`    | One folder per module                                                       |
 

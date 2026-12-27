@@ -1738,6 +1738,26 @@ paths:
                     properties:
                       status: { type: string, enum: [ok] }
                       time: { $ref: '#/components/schemas/Timestamp' }
+  /health/db:
+    get:
+      operationId: getDatabaseHealth
+      tags: [Health]
+      summary: Check that the API can reach the database (500 INTERNAL if not)
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [database]
+                    properties:
+                      database: { type: string, enum: [ok] }
 
 components:
   securitySchemes:

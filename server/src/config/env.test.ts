@@ -9,11 +9,12 @@ const valid = {
 };
 
 describe("parseEnv", () => {
-  it("fills in NODE_ENV and PORT, and ignores unrelated variables", () => {
+  it("fills in the defaults, and ignores unrelated variables", () => {
     expect(parseEnv({ ...valid, PATH: "/bin" })).toEqual({
       ...valid,
       NODE_ENV: "development",
       PORT: 3000,
+      DB_DRIVER: "neon",
     });
   });
 
@@ -35,6 +36,7 @@ describe("parseEnv", () => {
   it.each([
     ["PORT", "abc"],
     ["NODE_ENV", "staging"],
+    ["DB_DRIVER", "mysql"],
     ["APP_URL", "localhost-5173"],
     ["DATABASE_URL", "mysql://user:hunter2@localhost/db"],
     ["JWT_ACCESS_SECRET", "too-short"],

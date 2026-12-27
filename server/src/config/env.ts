@@ -10,6 +10,8 @@ const envSchema = z.object({
   DATABASE_URL: postgresUrl,
   /** Direct connection, used by migrations. */
   DIRECT_URL: postgresUrl,
+  /** `pg` is for a plain Postgres: CI or local Docker. */
+  DB_DRIVER: z.enum(["neon", "pg"]).default("neon"),
   JWT_ACCESS_SECRET: z.string().min(32, "must be at least 32 characters"),
 });
 export type Env = z.infer<typeof envSchema>;
