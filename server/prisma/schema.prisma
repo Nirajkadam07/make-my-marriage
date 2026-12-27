@@ -69,6 +69,7 @@ enum AuditAction {
   CREATE
   UPDATE
   FLAG
+  UNFLAG
   VOID
 
   @@map("audit_action")
@@ -154,6 +155,8 @@ model Wedding {
   brideName      String   @map("bride_name")
   groomName      String   @map("groom_name")
   welcomeMessage String?  @map("welcome_message")
+  // optional; shown on the invitation and in the sidebar
+  city           String?
   createdById    String   @map("created_by") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
@@ -267,7 +270,7 @@ model Task {
 
   wedding   Wedding @relation(fields: [weddingId], references: [id])
   event     Event   @relation(fields: [eventId], references: [id])
-  assignee  User?   @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  assignee  User?   @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
   createdBy User    @relation("TaskCreatedBy", fields: [createdById], references: [id])
 
   @@index([weddingId])
@@ -291,6 +294,8 @@ model Household {
   side             Side
   inviteToken      String    @unique @map("invite_token")
   lastInvitedAt    DateTime? @map("last_invited_at") @db.Timestamptz
+  // set when the thank-you email is sent, so a send can span several days
+  thankYouSentAt   DateTime? @map("thank_you_sent_at") @db.Timestamptz
   addedById        String    @map("added_by") @db.Uuid
   archivedAt       DateTime? @map("archived_at") @db.Timestamptz
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
@@ -320,7 +325,7 @@ model EventGuest {
   household   Household @relation(fields: [householdId], references: [id])
   event       Event     @relation(fields: [eventId], references: [id])
   wedding     Wedding   @relation(fields: [weddingId], references: [id])
-  respondedBy User?     @relation("RsvpRecordedBy", fields: [respondedByUserId], references: [id])
+  respondedBy User?     @relation("RsvpRecordedBy", fields: [respondedByUserId], references: [id], onDelete: Restrict)
   addedBy     User      @relation("EventGuestAddedBy", fields: [addedById], references: [id])
 
   @@id([householdId, eventId])
@@ -361,7 +366,7 @@ model Vendor {
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   wedding         Wedding   @relation(fields: [weddingId], references: [id])
-  defaultCategory Category? @relation(fields: [defaultCategoryId], references: [id])
+  defaultCategory Category? @relation(fields: [defaultCategoryId], references: [id], onDelete: Restrict)
   createdBy       User      @relation("VendorCreatedBy", fields: [createdById], references: [id])
   bookings        Booking[]
 
@@ -391,11 +396,11 @@ model Booking {
 
   wedding   Wedding           @relation(fields: [weddingId], references: [id])
   vendor    Vendor            @relation(fields: [vendorId], references: [id])
-  event     Event?            @relation(fields: [eventId], references: [id])
+  event     Event?            @relation(fields: [eventId], references: [id], onDelete: Restrict)
   category  Category          @relation(fields: [categoryId], references: [id])
   addedBy   User              @relation("BookingAddedBy", fields: [addedById], references: [id])
-  flaggedBy User?             @relation("BookingFlaggedBy", fields: [flaggedById], references: [id])
-  voidedBy  User?             @relation("BookingVoidedBy", fields: [voidedById], references: [id])
+  flaggedBy User?             @relation("BookingFlaggedBy", fields: [flaggedById], references: [id], onDelete: Restrict)
+  voidedBy  User?             @relation("BookingVoidedBy", fields: [voidedById], references: [id], onDelete: Restrict)
   payments  Payment[]
   auditLog  FinanceAuditLog[]
 
@@ -429,8 +434,8 @@ model Payment {
   wedding   Wedding           @relation(fields: [weddingId], references: [id])
   booking   Booking           @relation(fields: [bookingId], references: [id])
   addedBy   User              @relation("PaymentAddedBy", fields: [addedById], references: [id])
-  flaggedBy User?             @relation("PaymentFlaggedBy", fields: [flaggedById], references: [id])
-  voidedBy  User?             @relation("PaymentVoidedBy", fields: [voidedById], references: [id])
+  flaggedBy User?             @relation("PaymentFlaggedBy", fields: [flaggedById], references: [id], onDelete: Restrict)
+  voidedBy  User?             @relation("PaymentVoidedBy", fields: [voidedById], references: [id], onDelete: Restrict)
   auditLog  FinanceAuditLog[]
 
   @@index([bookingId])
@@ -452,8 +457,8 @@ model FinanceAuditLog {
   changedAt   DateTime    @default(now()) @map("changed_at") @db.Timestamptz
 
   wedding   Wedding  @relation(fields: [weddingId], references: [id])
-  booking   Booking? @relation(fields: [bookingId], references: [id])
-  payment   Payment? @relation(fields: [paymentId], references: [id])
+  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
   changedBy User     @relation(fields: [changedById], references: [id])
 
   @@index([bookingId])
@@ -481,13 +486,14 @@ model Photo {
   wedding    Wedding @relation(fields: [weddingId], references: [id])
   event      Event   @relation(fields: [eventId], references: [id])
   uploadedBy User    @relation("PhotoUploadedBy", fields: [uploadedById], references: [id])
-  approvedBy User?   @relation("PhotoApprovedBy", fields: [approvedById], references: [id])
+  approvedBy User?   @relation("PhotoApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
 
   @@index([eventId, status])
   @@index([weddingId])
   @@map("photos")
 }
 
+// Request counters per minute, plus hourly counters of emails sent (key "email:sent").
 model RateLimit {
   key         String
   windowStart DateTime @map("window_start") @db.Timestamptz

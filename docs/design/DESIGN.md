@@ -261,10 +261,11 @@ Two families, one job each.
 ## Layout
 
 - 8px spacing grid. Default gaps: 16px inside cards, 24px between cards, 32–48px between page sections.
-- **Desktop app shell:** a 248px left sidebar (logo, wedding switcher, navigation), a top bar inside the content area (page title on the left, search and primary action on the right), and content with a maximum width of 1200px.
+- **Desktop app shell:** a 248px left sidebar (logo, wedding switcher, navigation), a top bar inside the content area (page title on the left, primary action on the right), and content with a maximum width of 1200px.
 - **Mobile app shell:** a top bar with the page title and a bottom tab bar with up to five items (Home, Events, Guests, Money, More). Primary actions sit in a full-width button at the bottom of the screen or a top-right button.
 - **Detail views** open as a right-side panel (440px) on desktop and as a full-screen sheet on mobile, so the user never loses the list behind them.
 - **Ceremonial screens** use a single centered column (max 640px) with lots of vertical space.
+- **Search** belongs to a list, in that list's toolbar ("Search families"). There is no global search in v1. The exported Stitch screens still show a search field in the top bar and a "Recent activity" card on the dashboard; leave both out.
 - Tables become stacked cards on mobile: the title on top, two or three key facts below, the amount right-aligned.
 
 ## Elevation & Depth

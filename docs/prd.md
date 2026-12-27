@@ -18,7 +18,7 @@ Make My Marriage is a web app where a couple runs their multi-event Indian weddi
 
 **Context.** Built as a course project (Namaste AI) on the PERN stack. All third-party services must run on free tiers.
 
-**Non-goals for MVP:** AI features, gift and shagun tracking, guest photo uploads, face recognition, WhatsApp API messaging, travel and accommodation, dietary preferences, payments or monetization.
+**Non-goals for MVP:** AI features, gift and shagun tracking, guest photo uploads, face recognition, WhatsApp API messaging, travel and accommodation, dietary preferences, a recent activity feed, global search, payments or monetization.
 
 ## Users and roles
 
@@ -40,6 +40,7 @@ A manager can manage several events, and one event can have several managers. A 
 | Create, rename, delete events | Yes | No | No | No |
 | Invite and assign managers | Yes | No | No | No |
 | Create and assign tasks | Yes | No | No | No |
+| See tasks | Yes | Yes (own event) | No | No |
 | Update status of own tasks | Yes | Yes | No | No |
 | Edit master guest list | Yes | No | No | No |
 | Add guests to own event | Yes | Yes | No | No |
@@ -48,7 +49,8 @@ A manager can manage several events, and one event can have several managers. A 
 | Send invitations | Yes | No | No | No |
 | Add expense | Yes | Yes (own event) | No | No |
 | Edit expense | Yes (logged) | No | No | No |
-| Flag an expense as wrong | Yes | Yes (own entries) | No | No |
+| Flag an expense as wrong | No (edits it directly) | Yes (own entries) | No | No |
+| Clear a flag | Yes (logged) | No | No | No |
 | See expense totals and "who paid" | Yes | No | No | No |
 | Upload photos | Yes | No | Yes | No |
 | Approve photos | Yes | No | No | No |
@@ -81,9 +83,9 @@ Ten modules make up the MVP. IDs (FR-x.y) are for referencing in tickets.
 
 ### 3. Task management
 
-- **FR-3.1** Admins create tasks under an event: title, description, assignee (a manager of that event), due date.
+- **FR-3.1** Admins create tasks under an event: title, description, assignee (a manager of that event or an admin), due date.
 - **FR-3.2** Task status is one of Not started, In progress, Done.
-- **FR-3.3** Managers see and update only their own tasks. Admins see all tasks, filterable by event, assignee and status.
+- **FR-3.3** Managers see all tasks in their events but update only their own. Admins see all tasks, filterable by event, assignee and status.
 - **FR-3.4** The assignee gets an email when a task is assigned.
 
 ### 4. Guest management
@@ -92,18 +94,18 @@ Ten modules make up the MVP. IDs (FR-x.y) are for referencing in tickets.
 - **FR-4.2** Headcount is set by admins or managers. Guests never enter it.
 - **FR-4.3** Each household carries a Bride side or Groom side tag, shown to admins and managers only.
 - **FR-4.4** Each household is mapped to the events it is invited to.
-- **FR-4.5** Admins edit the master list. Managers can add households to their own event and view that event's guest list.
+- **FR-4.5** Admins edit the master list. Managers can add households to their own event and view that event's guest list. To avoid adding a family twice, they can search all households by name, seeing only the name and side.
 - **FR-4.6** Each event shows invited households, total expected headcount, and RSVP counts (accepted, declined, pending).
 
 ### 5. Invitations and RSVP
 
 - **FR-5.1** Each household gets one unique, unguessable link that shows only its invited events.
-- **FR-5.2** The invite uses one fixed template showing, per event: name, date, time, venue, map link, dress code.
-- **FR-5.3** Admins send invites by email, individually or in bulk.
+- **FR-5.2** The invite uses one fixed template showing the couple's names, the dates, the city (optional) and, per event: name, date, time, venue, map link, dress code.
+- **FR-5.3** Admins send invites by email, individually or in bulk. When the daily email limit is reached, the rest are listed so the admin can send them the next day.
 - **FR-5.4** Each household has a "Copy link" button and a "Share on WhatsApp" button (a free `wa.me` link with pre-filled text) for guests without email.
 - **FR-5.5** Guests accept or decline each event separately.
 - **FR-5.6** A guest's RSVP is final once submitted. Admins and managers (own event) can still change it on their behalf.
-- **FR-5.7** RSVP for an event closes 36 hours before that event starts. After that, the link shows the RSVP as closed.
+- **FR-5.7** RSVP for an event closes 36 hours before that event starts. After that, the link shows the RSVP as closed. An event with no date yet shows "Date to be announced" and can't be answered. Admins and managers (own event) can record a reply at any time.
 - **FR-5.8** The guest page never shows the side tag, headcount, or other guests.
 - **FR-5.9** Admins can regenerate a household's link, which immediately invalidates the old one.
 - **FR-5.10** If a household is added to another event after replying, they can RSVP to the new event. Earlier answers stay locked.
@@ -117,9 +119,9 @@ Ten modules make up the MVP. IDs (FR-x.y) are for referencing in tickets.
 - **FR-6.5** "Who paid" (Bride's family, Groom's family, Couple, Other) is set by admins only and hidden from managers.
 - **FR-6.6** Admins can edit any expense. Every edit writes an audit log entry: field, old value, new value, who, when.
 - **FR-6.7** Expenses are never hard-deleted. Admins can void an entry with a reason, e.g. a duplicate. A voided entry stops counting in totals, stays visible greyed out, and the audit log records who voided it and when.
-- **FR-6.8** A manager can flag their own entry as wrong with a reason. Admins see flagged entries in a queue and correct them.
+- **FR-6.8** A manager can flag their own entry as wrong with a reason. Admins see flagged entries in a queue and correct them, or dismiss the flag with a reason if the entry was right. Either way the audit log records it.
 - **FR-6.9** Admins see totals and breakdowns by category, by event and by who paid, plus a list of upcoming balances.
-- **FR-6.10** Admins get an email reminder before a vendor balance due date.
+- **FR-6.10** Admins get an email reminder from 3 days before a vendor balance due date.
 - **FR-6.11** Managers never see totals, other events' expenses, or "who paid".
 
 ### 7. Photo sharing
@@ -129,9 +131,10 @@ Ten modules make up the MVP. IDs (FR-x.y) are for referencing in tickets.
 - **FR-7.3** Uploads start as Pending. Only admin-approved photos are visible to guests.
 - **FR-7.4** Guests see albums only for events they were invited to, through their personal link.
 - **FR-7.5** Guests can download one photo or the whole album as a zip.
-- **FR-7.6** Photos are compressed for viewing; the original is kept for download.
+- **FR-7.6** Photos are compressed for viewing; the uploaded file is kept for download. Images over 10 MB are resized before upload.
 - **FR-7.7** Target: approved photos available within 24 hours of the event ending.
-- **FR-7.8** Each album has a maximum photo count, set so total storage stays inside the free tier.
+- **FR-7.8** Each album holds at most 300 photos, so total storage stays inside the free tier.
+- **FR-7.9** Photographers see only their own uploads. Managers see only approved photos of their events.
 
 ### 8. Live streaming
 
@@ -139,11 +142,11 @@ Ten modules make up the MVP. IDs (FR-x.y) are for referencing in tickets.
 
 ### 9. Post-wedding
 
-- **FR-9.1** After the last event, admins can send one thank-you email to every invited household, with a link to their photo albums.
+- **FR-9.1** After the last event, admins can send one thank-you email to every invited household, with a link to their photo albums. The daily email limit can spread this over several days.
 
 ### 10. Admin dashboard home
 
-- **FR-10.1** The admin home screen shows upcoming events, pending tasks by event, RSVP counts, total spent, and upcoming vendor balances.
+- **FR-10.1** The admin home screen shows upcoming events, pending tasks by event, overdue tasks, RSVP counts, people invited and confirmed, total spent, upcoming vendor balances, flagged entries and photos waiting for approval.
 
 ## Key user flows
 
@@ -180,26 +183,9 @@ Managers can only add. Any fix goes through an admin edit, which writes the audi
 
 ## Data model overview
 
-Fourteen core PostgreSQL tables. Every table except `users` carries a `wedding_id`, so each query is scoped to one workspace.
+Eighteen PostgreSQL tables, described in [database-design.md](database-design.md) and defined in `schema.prisma`. This PRD's "expense" is stored as a **booking** (what was agreed with a vendor) plus its **payments** (each time money moves), so "total contract amount" and "next due date" belong to the booking, and "amount paid", payment mode, transaction date, receipt and "who paid" belong to payments.
 
-| Table | Key fields | Notes |
-| --- | --- | --- |
-| users | id, name, email, password\_hash | One account across many weddings |
-| password\_resets | user\_id, token\_hash, expires\_at | Short-lived |
-| weddings | id, name, created\_by | The workspace |
-| memberships | wedding\_id, user\_id, role | role = admin, manager or photographer |
-| member\_invites | id, wedding\_id, email, role, token, expires\_at, accepted\_at | Expire after 7 days |
-| events | id, wedding\_id, name, starts\_at, venue, address, map\_url, dress\_code, stream\_url, archived\_at | Soft delete via archived\_at |
-| event\_managers | event\_id, user\_id | Many-to-many |
-| tasks | id, event\_id, assignee\_id, title, description, status, due\_date | status enum |
-| households | id, wedding\_id, name, contact\_name, email, phone, headcount, side, invite\_token, added\_by | invite\_token is random, unique, regenerable |
-| invitations | household\_id, event\_id, rsvp\_status, rsvp\_at, rsvp\_by | One row per household per event |
-| expenses | id, wedding\_id, event\_id (nullable = General), category\_id, vendor, total\_amount, paid\_amount, mode, txn\_date, next\_due\_date, receipt\_url, who\_paid, added\_by, flagged, flag\_reason, voided\_at, voided\_by, void\_reason | Never hard-deleted |
-| expense\_audit\_log | expense\_id, field, old\_value, new\_value, changed\_by, changed\_at | Append-only |
-| categories | id, wedding\_id, name | Seeded with defaults |
-| photos | id, event\_id, uploaded\_by, original\_url, display\_url, status | status = pending or approved |
-
-Guest access never touches `users`: the server looks up the household by `invite_token` and serves only its `invitations` rows and their events' approved photos.
+Guest access never touches `users`: the server looks up the household by `invite_token` and serves only its own invitations and their events' approved photos.
 
 ## Non-functional requirements and stack
 
@@ -214,7 +200,7 @@ PERN stack, every external service on a free tier. Free-tier limits change often
 | Database | PostgreSQL on Neon | Use the pooled connection string for serverless |
 | ORM | Prisma | Typed queries, migrations, transactions |
 | Photo and receipt storage | Cloudinary | Signed direct uploads from the browser; built-in archive for album zips |
-| Email | Resend | Daily send cap, so bulk invites go out in batches |
+| Email | Nodemailer over Gmail SMTP | Needs no domain. About 500 emails a day, so bulk email stops at 400 and defers the rest; can move to Resend once there is a domain |
 | Scheduled jobs | Vercel Cron | Hobby runs once a day, within the hour; used for due-date reminders. RSVP cutoff is checked at request time |
 | Maps | Google Maps search URL built from the address | No API key or paid API |
 | Live stream | Unlisted YouTube link, embedded by video ID | No infrastructure |
@@ -246,7 +232,7 @@ PERN stack, every external service on a free tier. Free-tier limits change often
 - A seed script creates a demo wedding with events, guests, tasks and expenses.
 - No real-time updates in v1; a page refresh shows new data.
 
-## Future scope and open questions
+## Future scope and settled questions
 
 **Future scope (post-MVP)**
 
@@ -256,11 +242,13 @@ PERN stack, every external service on a free tier. Free-tier limits change often
 - WhatsApp API messaging for invites and reminders
 - Travel and accommodation for outstation guests
 - Dietary preferences
+- Recent activity feed on the dashboard
+- Global search across events, guests and vendors
 - AI features, e.g. drafting invitation and thank-you text, suggesting an expense category from its description
 
-**Open questions**
+**Settled questions**
 
-- [ ] Can admins override the 36-hour RSVP cutoff for late replies?
-- [ ] How long before a vendor due date should the reminder email go out?
-- [ ] Can the photographer see other photographers' uploads, or only their own?
-- [ ] Is there a per-wedding photo limit to stay inside free storage?
+- Admins and managers can record a late reply after the 36-hour cutoff; guests can't.
+- The due-date reminder starts 3 days before.
+- Photographers see only their own uploads.
+- The photo limit is 300 per event album.
