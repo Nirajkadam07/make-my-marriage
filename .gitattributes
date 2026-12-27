@@ -1,0 +1,2 @@
+# Keep LF on every machine, so Prettier and CI agree with Windows checkouts
+* text=auto eol=lf

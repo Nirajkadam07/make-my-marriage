@@ -19,7 +19,7 @@ If something is missing or contradictory, stop and ask. Do not invent features t
 
 ## Stack
 
-- TypeScript everywhere, Node.js 24, npm workspaces (one repo)
+- TypeScript everywhere, Node.js 24, npm workspaces (one repo). TypeScript stays on 6.0 until typescript-eslint supports 7
 - `client/`: React + Vite, React Router, TanStack Query, React Hook Form + Zod, Tailwind CSS v4, shadcn/ui
 - `server/`: Express 5, Prisma 7 with the Neon adapter (`@prisma/adapter-neon`), Zod, bcrypt, jsonwebtoken, cookie-parser, helmet
 - `shared/`: Zod schemas, enums, types and helpers used by both client and server
@@ -31,7 +31,9 @@ If something is missing or contradictory, stop and ask. Do not invent features t
 
 - `npm install` — install all workspaces
 - `npm run dev` — client and server together
+- `npm run build` — build all workspaces
 - `npm run lint` / `npm run typecheck` / `npm test` — must all pass before a task is done
+- `npm run format` / `npm run format:check` — Prettier (skips `docs/` and this file)
 - `npm run db:migrate` / `npm run db:seed` / `npm run db:studio` — Prisma (server workspace)
 
 Keep this list up to date when scripts change.
