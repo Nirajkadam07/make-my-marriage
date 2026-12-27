@@ -1,0 +1,280 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Make My Marriage</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8E2B47',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#74213A',
+        'primary-container': '#F5E3E8',
+        'on-primary-container': '#5C1A2E',
+        'background': '#FBF8F3',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F4EEE8',
+        'outline': '#E8DED7',
+        'on-surface': '#2A2125',
+        'on-surface-muted': '#6B5F63',
+        'accent': '#C9963A',
+        'accent-container': '#FAF0DC',
+        'on-accent-container': '#6B4A0F',
+        'botanical': '#5E7560',
+        'success': '#25683F',
+        'success-container': '#E3F2E8',
+        'warning': '#B45309',
+        'warning-container': '#FDF1E0',
+        'error': '#C62828',
+        'error-container': '#FDECEC',
+        'info': '#2F5E8A',
+        'info-container': '#E7EFF7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'xxxl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'numeric': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['56px', { lineHeight: '1.05', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '1.15', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '1.2', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '1.25', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '1.6', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.2', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '1.2', letterSpacing: '0.06em', fontWeight: '600' }],
+        'numeric-lg': ['28px', { lineHeight: '1.1', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'numeric-md': ['15px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar -->
+    <header class="bg-background border-b border-outline px-md py-md flex items-center justify-between gap-sm">
+      <div class="flex flex-col gap-xxs min-w-0">
+        <h1 class="font-headline text-headline-md text-on-surface truncate" data-design-text-token="headline-md">
+          Good evening, Priya
+        </h1>
+        <span class="inline-flex w-fit items-center px-xs py-xxs rounded-full bg-accent-container text-on-accent-container font-label text-label-sm" data-design-text-token="label-sm">
+          68 days to go
+        </span>
+      </div>
+
+      <!-- COMPONENT: button-primary -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-xxs h-10 px-md rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-150">
+        <span data-design-text-token="label-md">Add</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+      </button>
+    </header>
+
+    <!-- Main Scroll Content -->
+    <main class="flex-1 px-md py-lg flex flex-col gap-lg">
+
+      <!-- 2 x 2 Stat Cards Grid -->
+      <section aria-label="Wedding summary metrics" class="grid grid-cols-2 gap-sm items-stretch">
+        <article class="h-full bg-surface border border-outline rounded-lg p-md flex flex-col justify-between gap-xxs">
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Guests confirmed</span>
+          <span class="font-numeric text-numeric-lg text-on-surface tabular-nums" data-design-text-token="numeric-lg">412</span>
+          <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">of 620 invited</span>
+        </article>
+
+        <article class="h-full bg-surface border border-outline rounded-lg p-md flex flex-col justify-between gap-xxs">
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Awaiting reply</span>
+          <span class="font-numeric text-numeric-lg text-on-surface tabular-nums" data-design-text-token="numeric-lg">38</span>
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">households</span>
+        </article>
+
+        <article class="h-full bg-surface border border-outline rounded-lg p-md flex flex-col justify-between gap-xxs">
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Open tasks</span>
+          <span class="font-numeric text-numeric-lg text-on-surface tabular-nums" data-design-text-token="numeric-lg">17</span>
+          <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">5 due this week</span>
+        </article>
+
+        <article class="h-full bg-surface border border-outline rounded-lg p-md flex flex-col justify-between gap-xxs">
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Paid so far</span>
+          <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">₹18,40,000</span>
+          <div class="flex flex-col gap-xxs">
+            <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full w-3/5 rounded-full bg-primary"></div>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">of ₹32,50,000</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Stacked Card: Your Events -->
+      <article class="bg-surface border border-outline rounded-lg p-md flex flex-col gap-sm">
+        <header class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Your events</h2>
+          <a href="#" class="font-label text-label-md text-primary" data-design-text-token="label-md">View all</a>
+        </header>
+
+        <div class="divide-y divide-outline">
+          <div class="py-sm flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Haldi</span>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">68 / 80 · 2 tasks</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">12 Feb, 10:00 AM · Sharma residence</span>
+            <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full w-5/6 rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="py-sm flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Mehendi</span>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">94 / 120 · 4 tasks</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">12 Feb, 4:00 PM · Sharma residence</span>
+            <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full w-4/5 rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="py-sm flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Sangeet</span>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">142 / 182 · 5 tasks</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">13 Feb, 7:00 PM · Leela Gardens</span>
+            <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full w-4/5 rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="py-sm flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Wedding</span>
+                <span class="inline-flex items-center px-xs py-xxs rounded-full bg-accent-container text-on-accent-container font-label text-label-sm" data-design-text-token="label-sm">Main ceremony</span>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">240 / 260</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">14 Feb, 6:30 PM · Leela Gardens</span>
+            <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full w-11/12 rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="py-sm flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Reception</span>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">295 / 350 · 2 tasks</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">15 Feb, 7:30 PM · The Westin</span>
+            <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full w-5/6 rounded-full bg-primary"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Stacked Card: Due Soon -->
+      <article class="bg-surface border border-outline rounded-lg p-md flex flex-col gap-sm">
+        <header class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Due soon</h2>
+          <a href="#" class="font-label text-label-md text-primary" data-design-text-token="label-md">Money</a>
+        </header>
+
+        <div class="divide-y divide-outline">
+          <div class="py-sm flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xxs">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Sharma Caterers</span>
+              <span class="inline-flex w-fit items-center px-xs py-xxs rounded-full bg-error-container text-error font-label text-label-sm" data-design-text-token="label-sm">Overdue</span>
+            </div>
+            <span class="font-numeric text-numeric-md text-on-surface tabular-nums text-right" data-design-text-token="numeric-md">₹3,50,000</span>
+          </div>
+
+          <div class="py-sm flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xxs">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Studio Lens Photography</span>
+              <span class="inline-flex w-fit items-center px-xs py-xxs rounded-full bg-warning-container text-warning font-label text-label-sm" data-design-text-token="label-sm">Due 10 Dec</span>
+            </div>
+            <span class="font-numeric text-numeric-md text-on-surface tabular-nums text-right" data-design-text-token="numeric-md">₹1,20,000</span>
+          </div>
+
+          <div class="py-sm flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xxs">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Bloom &amp; Petal Decor</span>
+              <span class="inline-flex w-fit items-center px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Due 18 Dec</span>
+            </div>
+            <span class="font-numeric text-numeric-md text-on-surface tabular-nums text-right" data-design-text-token="numeric-md">₹2,40,000</span>
+          </div>
+
+          <div class="py-sm flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xxs">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Tanishq</span>
+              <span class="inline-flex w-fit items-center px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Due 28 Dec</span>
+            </div>
+            <span class="font-numeric text-numeric-md text-on-surface tabular-nums text-right" data-design-text-token="numeric-md">₹4,00,000</span>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav aria-label="Bottom navigation" class="mt-auto bg-surface border-t border-outline px-xs py-xs grid grid-cols-5">
+      <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-xxs py-xxs text-primary">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400;" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-xxs py-xxs text-on-surface-muted">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">event</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Events</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-xxs py-xxs text-on-surface-muted">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">group</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Guests</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-xxs py-xxs text-on-surface-muted">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">account_balance_wallet</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Money</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-xxs py-xxs text-on-surface-muted">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

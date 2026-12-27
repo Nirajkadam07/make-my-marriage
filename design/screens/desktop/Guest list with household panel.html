@@ -1,0 +1,628 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guests — Make My Marriage</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8E2B47',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#74213A',
+        'primary-container': '#F5E3E8',
+        'on-primary-container': '#5C1A2E',
+        'background': '#FBF8F3',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F4EEE8',
+        'outline': '#E8DED7',
+        'on-surface': '#2A2125',
+        'on-surface-muted': '#6B5F63',
+        'accent': '#C9963A',
+        'accent-container': '#FAF0DC',
+        'on-accent-container': '#6B4A0F',
+        'botanical': '#5E7560',
+        'success': '#25683F',
+        'success-container': '#E3F2E8',
+        'warning': '#B45309',
+        'warning-container': '#FDF1E0',
+        'error': '#C62828',
+        'error-container': '#FDECEC',
+        'info': '#2F5E8A',
+        'info-container': '#E7EFF7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'xxxl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'numeric': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['56px', { lineHeight: '1.05', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '1.15', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '1.2', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '1.25', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '1.6', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.2', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '1.2', letterSpacing: '0.06em', fontWeight: '600' }],
+        'numeric-lg': ['28px', { lineHeight: '1.1', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'numeric-md': ['15px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (reused from Dashboard, Guests active) -->
+    <aside class="w-64 shrink-0 bg-surface border-r border-outline min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <!-- Brand Mark -->
+        <a href="../dashboard-desktop/DashboardDesktop.html" class="flex items-center gap-xs pt-xxs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="relative inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full border border-outline bg-background text-on-surface">
+            <span class="font-headline text-headline-sm leading-none" data-design-text-token="headline-sm">MM</span>
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+          </span>
+          <span class="font-headline text-headline-sm text-on-surface whitespace-nowrap" data-design-text-token="headline-sm">Make My Marriage</span>
+        </a>
+
+        <!-- Wedding Switcher -->
+        <button type="button" class="w-full bg-background border border-outline rounded-md p-sm flex items-center justify-between gap-xs text-left hover:bg-surface-muted transition-colors duration-150">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Priya &amp; Arjun</span>
+            <span class="font-body text-body-sm text-on-surface-muted truncate" data-design-text-token="body-sm">12–15 Feb 2027 · Pune</span>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-muted text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">expand_more</span>
+        </button>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-xxs">
+          <a href="../dashboard-desktop/DashboardDesktop.html" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">home</span>
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="../event-sangeet-desktop/EventSangeetDesktop.html" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">event</span>
+            <span data-design-text-token="label-md">Events</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-md">Tasks</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm h-10 rounded-md bg-primary-container text-on-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400;" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Guests</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">mail</span>
+            <span data-design-text-token="label-md">Invitations</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-md">Money</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-md">Photos</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-md">Team</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom User Profile -->
+      <div class="border-t border-outline pt-md px-xs flex items-center gap-sm">
+        <span class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">
+          PS
+        </span>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Priya Sharma</span>
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Admin</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area on Ivory -->
+    <main class="flex-1 bg-background p-xl min-w-0">
+      <div class="max-w-6xl mx-auto flex flex-col gap-lg">
+
+        <!-- Top Bar (reused from Dashboard) -->
+        <header class="flex items-center justify-between gap-lg">
+          <div class="flex items-center gap-sm flex-wrap">
+            <span class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              Good evening, Priya
+            </span>
+            <span class="inline-flex items-center px-sm py-xxs rounded-full bg-accent-container text-on-accent-container font-label text-label-md" data-design-text-token="label-md">
+              68 days to go
+            </span>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <div class="relative">
+              <span class="material-symbols-outlined text-on-surface-muted text-title-md absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">search</span>
+              <input type="search" aria-label="Search guests, events, or vendors" placeholder="Search..." class="w-60 h-10 pl-9 pr-sm rounded-md bg-surface text-on-surface border border-outline font-body text-body-md placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-xxs h-10 px-md rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-150">
+              <span data-design-text-token="label-md">Add</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Page Header -->
+        <section class="flex items-end justify-between gap-lg pt-xs">
+          <div class="flex flex-col gap-xxs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Guests</h1>
+            <p class="font-body text-body-md text-on-surface-muted tabular-nums" data-design-text-token="body-md">214 households · 620 people invited</p>
+          </div>
+
+          <div class="flex items-center gap-sm shrink-0">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted transition-colors duration-150">
+              <span data-design-text-token="label-md">Send invites</span>
+            </button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-150">
+              <span data-design-text-token="label-md">Add household</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Toolbar -->
+        <section aria-label="Filter guests" class="flex items-center justify-between gap-md flex-wrap">
+          <div class="flex items-center gap-sm flex-wrap">
+            <div class="relative">
+              <span class="material-symbols-outlined text-on-surface-muted text-title-md absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">search</span>
+              <input type="search" aria-label="Search families" placeholder="Search families" class="w-56 h-10 pl-9 pr-sm rounded-md bg-surface text-on-surface border border-outline font-body text-body-md placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <!-- Filter Chips -->
+            <div class="flex items-center gap-xs">
+              <button type="button" class="h-9 px-sm rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">All</button>
+              <button type="button" class="h-9 px-sm rounded-full bg-surface text-on-surface-muted border border-outline hover:bg-surface-muted font-label text-label-md" data-design-text-token="label-md">Bride&#39;s side</button>
+              <button type="button" class="h-9 px-sm rounded-full bg-surface text-on-surface-muted border border-outline hover:bg-surface-muted font-label text-label-md" data-design-text-token="label-md">Groom&#39;s side</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <select aria-label="Filter by event" class="h-10 pl-sm pr-xl rounded-md bg-surface text-on-surface border border-outline font-label text-label-md focus:border-primary focus:ring-1 focus:ring-primary">
+              <option>All events</option>
+              <option>Haldi</option>
+              <option>Mehendi</option>
+              <option>Sangeet</option>
+              <option>Wedding</option>
+              <option>Reception</option>
+            </select>
+
+            <select aria-label="Filter by RSVP status" class="h-10 pl-sm pr-xl rounded-md bg-surface text-on-surface border border-outline font-label text-label-md focus:border-primary focus:ring-1 focus:ring-primary">
+              <option>Any RSVP</option>
+              <option>Accepted</option>
+              <option>Awaiting reply</option>
+              <option>Declined</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Guests Table Card -->
+        <section class="bg-surface border border-outline rounded-lg overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-background border-b border-outline">
+                <th class="py-sm pl-md pr-xs w-10">
+                  <input type="checkbox" aria-label="Select all households" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary">
+                </th>
+                <th class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Household</th>
+                <th class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Side</th>
+                <th class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Events</th>
+                <th class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase text-right" data-design-text-token="label-sm">People</th>
+                <th class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">RSVP</th>
+                <th class="py-sm px-sm font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Invite</th>
+                <th class="py-sm pl-xs pr-md w-10"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              <!-- Row 1: Sharma -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Sharma family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sharma family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Anil Sharma</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Bride</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">4</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">4 of 4 accepted</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sent 2 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Sharma family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 2: Iyer (SELECTED - Blush Background) -->
+              <tr class="bg-primary-container">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" checked aria-label="Select Iyer family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-primary-container" data-design-text-token="title-md">Iyer family</span>
+                    <span class="font-body text-body-sm text-on-primary-container" data-design-text-token="body-sm">Lakshmi Iyer</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface text-on-surface font-label text-label-sm" data-design-text-token="label-sm">Groom</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full bg-surface text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full border border-outline bg-surface text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full bg-surface text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full border border-outline bg-surface text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-surface text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-primary-container tabular-nums" data-design-text-token="numeric-md">4</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Awaiting reply</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-primary-container" data-design-text-token="body-sm">Sent 2 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Iyer family" class="text-on-primary-container"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 3: Kapoor -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Kapoor family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kapoor family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Rajesh Kapoor</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Bride</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">3</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">3 of 3 accepted</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sent 2 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Kapoor family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 4: Deshmukh -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Deshmukh family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Deshmukh family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sunita Deshmukh</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Groom</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">5</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Awaiting reply</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sent 4 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Deshmukh family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 5: Banerjee -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Banerjee family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Banerjee family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sourav Banerjee</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Bride</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">2</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">2 of 2 accepted</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sent 2 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Banerjee family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 6: Patel -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Patel family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Patel family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Kiran Patel</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Groom</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">4</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-error-container text-error font-label text-label-sm" data-design-text-token="label-sm">1 declined</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sent 4 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Patel family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 7: Reddy -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Reddy family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Reddy family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Kavitha Reddy</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Bride</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">3</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Awaiting reply</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sent 6 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Reddy family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 8: Khan -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Khan family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Khan family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Farhan Khan</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Groom</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">2</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">2 of 2 accepted</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sent 2 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Khan family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 9: Fernandes -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Fernandes family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Fernandes family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Maria Fernandes</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Bride</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">2</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Awaiting reply</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Not sent</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Fernandes family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+
+              <!-- Row 10: Gill -->
+              <tr class="hover:bg-background transition-colors duration-150">
+                <td class="py-sm pl-md pr-xs"><input type="checkbox" aria-label="Select Gill family" class="w-4 h-4 rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-sm px-sm">
+                  <div class="flex flex-col">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gill family</span>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Harpreet Gill</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Groom</span></td>
+                <td class="py-sm px-sm">
+                  <div class="flex items-center gap-xxs">
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">H</span>
+                    <span class="w-6 h-6 rounded-full border border-outline text-on-surface-muted inline-flex items-center justify-center font-label text-label-sm">M</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">S</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">W</span>
+                    <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm">R</span>
+                  </div>
+                </td>
+                <td class="py-sm px-sm text-right font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">4</td>
+                <td class="py-sm px-sm"><span class="inline-flex px-xs py-xxs rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">4 of 4 accepted</span></td>
+                <td class="py-sm px-sm font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Sent 2 Jan</td>
+                <td class="py-sm pl-xs pr-md text-right"><button type="button" aria-label="Actions for Gill family" class="text-on-surface-muted hover:text-on-surface"><span class="material-symbols-outlined text-title-md">more_horiz</span></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Right-Side Detail Panel (440px / max-w-md, floating overlay) for Iyer family -->
+    <aside aria-label="Household details" class="absolute top-0 right-0 bottom-0 w-full max-w-md bg-surface border-l border-outline shadow-lg z-30 flex flex-col justify-between">
+      <div class="p-lg flex flex-col gap-lg">
+
+        <!-- Panel Header -->
+        <header class="flex items-start justify-between gap-sm border-b border-outline pb-md">
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Iyer family</h2>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+              Lakshmi Iyer · lakshmi@example.com · +91 98765 43210
+            </p>
+            <div class="flex items-center gap-sm pt-xxs">
+              <span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Groom&#39;s side</span>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">Default people: 4</span>
+            </div>
+          </div>
+
+          <button type="button" aria-label="Close panel" class="w-9 h-9 rounded-md inline-flex items-center justify-center text-on-surface-muted hover:bg-background hover:text-on-surface transition-colors duration-150 shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <!-- Section: Events -->
+        <section class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Events</h3>
+
+          <div class="divide-y divide-outline border-y border-outline">
+            <!-- Haldi -->
+            <div class="py-sm flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Haldi</span>
+              <div class="flex items-center gap-sm">
+                <div class="inline-flex items-center border border-outline rounded-md bg-background">
+                  <button type="button" aria-label="Decrease Haldi people" class="w-7 h-7 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface">–</button>
+                  <span class="w-6 text-center font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">4</span>
+                  <button type="button" aria-label="Increase Haldi people" class="w-7 h-7 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface">+</button>
+                </div>
+                <span class="inline-flex px-xs py-xxs rounded-full bg-success-container text-success font-label text-label-sm" data-design-text-token="label-sm">Accepted</span>
+                <a href="#" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">Set reply</a>
+              </div>
+            </div>
+
+            <!-- Sangeet -->
+            <div class="py-sm flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Sangeet</span>
+              <div class="flex items-center gap-sm">
+                <div class="inline-flex items-center border border-outline rounded-md bg-background">
+                  <button type="button" aria-label="Decrease Sangeet people" class="w-7 h-7 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface">–</button>
+                  <span class="w-6 text-center font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">4</span>
+                  <button type="button" aria-label="Increase Sangeet people" class="w-7 h-7 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface">+</button>
+                </div>
+                <span class="inline-flex px-xs py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">Awaiting reply</span>
+                <a href="#" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">Set reply</a>
+              </div>
+            </div>
+
+            <!-- Reception -->
+            <div class="py-sm flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Reception</span>
+              <div class="flex items-center gap-sm">
+                <div class="inline-flex items-center border border-outline rounded-md bg-background">
+                  <button type="button" aria-label="Decrease Reception people" class="w-7 h-7 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface">–</button>
+                  <span class="w-6 text-center font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">4</span>
+                  <button type="button" aria-label="Increase Reception people" class="w-7 h-7 inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface">+</button>
+                </div>
+                <span class="inline-flex px-xs py-xxs rounded-full bg-error-container text-error font-label text-label-sm" data-design-text-token="label-sm">Declined</span>
+                <a href="#" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">Set reply</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Invitation link -->
+        <section class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Invitation link</h3>
+
+          <input type="text" readonly aria-label="Personal invitation link" value="https://makemymarriage.in/i/iyer-8f3k" class="w-full h-11 px-sm rounded-md bg-background text-on-surface border border-outline font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+
+          <div class="grid grid-cols-2 gap-xs">
+            <button type="button" class="h-10 px-sm rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted transition-colors duration-150">
+              <span data-design-text-token="label-md">Copy link</span>
+            </button>
+            <button type="button" class="h-10 px-sm rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted transition-colors duration-150">
+              <span data-design-text-token="label-md">Share on WhatsApp</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col items-start gap-xxs">
+            <button type="button" class="h-9 px-xs -ml-xs rounded-md bg-transparent text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-150">
+              <span data-design-text-token="label-md">Regenerate link</span>
+            </button>
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+              The old link will stop working.
+            </p>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Sticky Footer -->
+      <footer class="border-t border-outline p-lg bg-surface flex items-center justify-between gap-sm">
+        <button type="button" class="h-10 px-md rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted transition-colors duration-150">
+          <span data-design-text-token="label-md">Edit</span>
+        </button>
+        <button type="button" class="h-10 px-sm rounded-md bg-transparent text-error font-label text-label-md hover:bg-error-container transition-colors duration-150">
+          <span data-design-text-token="label-md">Archive household</span>
+        </button>
+      </footer>
+    </aside>
+
+  </div>
+
+
+</body></html>

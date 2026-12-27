@@ -1,0 +1,561 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sangeet — Make My Marriage</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8E2B47',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#74213A',
+        'primary-container': '#F5E3E8',
+        'on-primary-container': '#5C1A2E',
+        'background': '#FBF8F3',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F4EEE8',
+        'outline': '#E8DED7',
+        'on-surface': '#2A2125',
+        'on-surface-muted': '#6B5F63',
+        'accent': '#C9963A',
+        'accent-container': '#FAF0DC',
+        'on-accent-container': '#6B4A0F',
+        'botanical': '#5E7560',
+        'success': '#25683F',
+        'success-container': '#E3F2E8',
+        'warning': '#B45309',
+        'warning-container': '#FDF1E0',
+        'error': '#C62828',
+        'error-container': '#FDECEC',
+        'info': '#2F5E8A',
+        'info-container': '#E7EFF7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'xxxl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'numeric': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['56px', { lineHeight: '1.05', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '1.15', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '1.2', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '1.25', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '1.6', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.2', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '1.2', letterSpacing: '0.06em', fontWeight: '600' }],
+        'numeric-lg': ['28px', { lineHeight: '1.1', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'numeric-md': ['15px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (reused from Dashboard, Events active) -->
+    <aside class="w-64 shrink-0 bg-surface border-r border-outline min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <!-- Brand Mark -->
+        <a href="../dashboard-desktop/DashboardDesktop.html" class="flex items-center gap-xs pt-xxs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="relative inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full border border-outline bg-background text-on-surface">
+            <span class="font-headline text-headline-sm leading-none" data-design-text-token="headline-sm">MM</span>
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+          </span>
+          <span class="font-headline text-headline-sm text-on-surface whitespace-nowrap" data-design-text-token="headline-sm">Make My Marriage</span>
+        </a>
+
+        <!-- Wedding Switcher -->
+        <button type="button" class="w-full bg-background border border-outline rounded-md p-sm flex items-center justify-between gap-xs text-left hover:bg-surface-muted transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Priya &amp; Arjun</span>
+            <span class="font-body text-body-sm text-on-surface-muted truncate" data-design-text-token="body-sm">12–15 Feb 2027 · Pune</span>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-muted text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">expand_more</span>
+        </button>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-xxs">
+          <a href="../dashboard-desktop/DashboardDesktop.html" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">home</span>
+            <span data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm h-10 rounded-md bg-primary-container text-on-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400;" aria-hidden="true">event</span>
+            <span data-design-text-token="label-md">Events</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-md">Tasks</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Guests</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">mail</span>
+            <span data-design-text-token="label-md">Invitations</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-md">Money</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-md">Photos</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-md">Team</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm h-10 rounded-md text-on-surface-muted hover:bg-background hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom User Profile -->
+      <div class="border-t border-outline pt-md px-xs flex items-center gap-sm">
+        <span class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">
+          PS
+        </span>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">Priya Sharma</span>
+          <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Admin</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area on Ivory -->
+    <main class="flex-1 bg-background p-xl">
+      <div class="max-w-6xl mx-auto flex flex-col gap-lg">
+
+        <!-- Top Bar (reused from Dashboard) -->
+        <header class="flex items-center justify-between gap-lg">
+          <div class="flex items-center gap-sm flex-wrap">
+            <span class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              Good evening, Priya
+            </span>
+            <span class="inline-flex items-center px-sm py-xxs rounded-full bg-accent-container text-on-accent-container font-label text-label-md" data-design-text-token="label-md">
+              68 days to go
+            </span>
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <div class="relative">
+              <span class="material-symbols-outlined text-on-surface-muted text-title-md absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">search</span>
+              <input type="search" aria-label="Search guests, events, or vendors" placeholder="Search..." class="w-60 h-10 pl-9 pr-sm rounded-md bg-surface text-on-surface border border-outline font-body text-body-md placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-xxs h-10 px-md rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors duration-150">
+              <span data-design-text-token="label-md">Add</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Event Page Header -->
+        <section class="flex flex-col gap-sm pt-xs">
+          <!-- Breadcrumb -->
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-body text-body-sm text-on-surface-muted">
+            <a href="#" class="hover:text-on-surface" data-design-text-token="body-sm">Events</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-on-surface" data-design-text-token="body-sm">Sangeet</span>
+          </nav>
+
+          <div class="flex items-start justify-between gap-lg">
+            <div class="flex flex-col gap-xs">
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                Sangeet
+              </h1>
+
+              <!-- Facts Line -->
+              <div class="flex items-center flex-wrap gap-md text-on-surface-muted">
+                <span class="inline-flex items-center gap-xxs font-body text-body-sm" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">calendar_today</span>
+                  <span>Sat, 13 Feb 2027 · 7:00 PM</span>
+                </span>
+
+                <span class="inline-flex items-center gap-xxs font-body text-body-sm" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">location_on</span>
+                  <span>Leela Gardens, MG Road, Pune</span>
+                  <a href="#" class="text-primary font-label text-label-md hover:underline pl-xxs" data-design-text-token="label-md">Open in Maps</a>
+                </span>
+
+                <span class="inline-flex items-center px-sm py-xxs rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm" data-design-text-token="label-sm">
+                  Dress code: Indo-western
+                </span>
+              </div>
+            </div>
+
+            <!-- Right: Managers + Edit Event -->
+            <div class="flex items-center gap-md shrink-0">
+              <div class="flex items-center gap-xs">
+                <div class="flex items-center -space-x-2">
+                  <span title="Rahul" class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container border border-surface inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">RV</span>
+                  <span title="Neha" class="w-8 h-8 rounded-full bg-surface-muted text-on-surface border border-surface inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">NK</span>
+                </div>
+                <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Managers</span>
+              </div>
+
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted transition-colors duration-150">
+                <span data-design-text-token="label-md">Edit event</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Event Tabs -->
+          <div role="tablist" aria-label="Sangeet sections" class="flex items-center gap-xl border-b border-outline pt-sm">
+            <a href="#" role="tab" aria-selected="true" class="pb-sm border-b-2 border-primary font-label text-label-md text-primary" data-design-text-token="label-md">
+              Overview
+            </a>
+            <a href="#" role="tab" aria-selected="false" class="pb-sm border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface tabular-nums" data-design-text-token="label-md">
+              Tasks 12
+            </a>
+            <a href="#" role="tab" aria-selected="false" class="pb-sm border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface tabular-nums" data-design-text-token="label-md">
+              Guests 182
+            </a>
+            <a href="#" role="tab" aria-selected="false" class="pb-sm border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface tabular-nums" data-design-text-token="label-md">
+              Bookings 6
+            </a>
+            <a href="#" role="tab" aria-selected="false" class="pb-sm border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface" data-design-text-token="label-md">
+              Photos
+            </a>
+          </div>
+        </section>
+
+        <!-- Overview Two Columns -->
+        <section class="grid grid-cols-12 gap-lg items-start">
+
+          <!-- Left Column: Tasks Card -->
+          <article class="col-span-8 bg-surface border border-outline rounded-lg p-lg flex flex-col gap-lg">
+            <header class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Tasks</h2>
+              <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">12 total</span>
+            </header>
+
+            <!-- Group 1: Not started (3) -->
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Not started (3)</h3>
+              <div class="divide-y divide-outline border-t border-outline">
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-on-surface-muted text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">radio_button_unchecked</span>
+                    <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Confirm DJ and sound check time</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">RV</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Rahul</span>
+                    </div>
+                    <span class="inline-flex items-center px-xs py-xxs rounded-full bg-error-container text-error font-label text-label-sm" data-design-text-token="label-sm">Overdue</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-on-surface-muted text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">radio_button_unchecked</span>
+                    <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Order 300 welcome drinks</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-surface-muted text-on-surface inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">NK</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Neha</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">22 Dec</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-on-surface-muted text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">radio_button_unchecked</span>
+                    <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Book dhol players</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">RV</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Rahul</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">5 Jan</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 2: In progress (4) -->
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">In progress (4)</h3>
+              <div class="divide-y divide-outline border-t border-outline">
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-primary text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400;" aria-hidden="true">pending</span>
+                    <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Finalize family dance rehearsal schedule</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-surface-muted text-on-surface inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">NK</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Neha</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">18 Jan</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-primary text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400;" aria-hidden="true">pending</span>
+                    <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Confirm stage lighting and LED backdrop</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-surface-muted text-on-surface inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">VS</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Vikram</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">20 Jan</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-primary text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400;" aria-hidden="true">pending</span>
+                    <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Arrange valet parking at Leela Gardens</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">RV</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Rahul</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">25 Jan</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-primary text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400;" aria-hidden="true">pending</span>
+                    <span class="font-body text-body-md text-on-surface truncate" data-design-text-token="body-md">Print table cards and bar menu</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">PS</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Priya</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">1 Feb</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 3: Done (5) -->
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-label text-label-sm text-on-surface-muted uppercase" data-design-text-token="label-sm">Done (5)</h3>
+              <div class="divide-y divide-outline border-t border-outline">
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400;" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface-muted line-through truncate" data-design-text-token="body-md">Lock Leela Gardens lawn booking</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-surface-muted text-on-surface inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">AM</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Arjun</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Done</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400;" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface-muted line-through truncate" data-design-text-token="body-md">Sign caterer tasting menu</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">PS</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Priya</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Done</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400;" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface-muted line-through truncate" data-design-text-token="body-md">Send Sangeet invites to Pune friends</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-surface-muted text-on-surface inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">NK</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Neha</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Done</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400;" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface-muted line-through truncate" data-design-text-token="body-md">Confirm choreographer for 6 group acts</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-surface-muted text-on-surface inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">MK</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Meera</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Done</span>
+                  </div>
+                </div>
+
+                <div class="py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="material-symbols-outlined text-success text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400;" aria-hidden="true">check_circle</span>
+                    <span class="font-body text-body-md text-on-surface-muted line-through truncate" data-design-text-token="body-md">Book bridal makeup artist for evening look</span>
+                  </div>
+                  <div class="flex items-center gap-md shrink-0">
+                    <div class="flex items-center gap-xs">
+                      <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">PS</span>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Priya</span>
+                    </div>
+                    <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">Done</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ghost Add Task Button -->
+            <footer class="pt-xs">
+              <!-- COMPONENT: button-ghost -->
+              <button data-component-id="button-ghost" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-xs h-10 px-sm rounded-md bg-transparent text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-150">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span data-design-text-token="label-md">Add task</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Right Column: Three Stacked Cards -->
+          <div class="col-span-4 flex flex-col gap-lg">
+
+            <!-- Card 1: RSVPs -->
+            <article class="bg-surface border border-outline rounded-lg p-lg flex flex-col gap-md">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">RSVPs</h2>
+
+              <div class="flex items-baseline gap-xs">
+                <span class="font-numeric text-numeric-lg text-on-surface tabular-nums" data-design-text-token="numeric-lg">486</span>
+                <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">people expected</span>
+              </div>
+
+              <!-- Thin Segmented Bar -->
+              <div class="w-full h-2 rounded-full bg-surface-muted overflow-hidden flex gap-xxs">
+                <div class="h-full w-3/4 bg-primary rounded-l-full"></div>
+                <div class="h-full w-1/12 bg-error"></div>
+                <div class="h-full flex-1 bg-primary-container rounded-r-full"></div>
+              </div>
+
+              <!-- Legend -->
+              <div class="flex flex-col gap-xs pt-xxs">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-xs font-body text-body-sm text-on-surface" data-design-text-token="body-sm">
+                    <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                    <span>Accepted</span>
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">142 households</span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-xs font-body text-body-sm text-on-surface" data-design-text-token="body-sm">
+                    <span class="w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>
+                    <span>Declined</span>
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">9</span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-xs font-body text-body-sm text-on-surface" data-design-text-token="body-sm">
+                    <span class="w-2 h-2 rounded-full bg-primary-container" aria-hidden="true"></span>
+                    <span>Awaiting</span>
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">31</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2: Money for this event -->
+            <article class="bg-surface border border-outline rounded-lg p-lg flex flex-col gap-md">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Money for this event</h2>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Booked</span>
+                  <span class="font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">₹6,80,000</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Paid</span>
+                  <span class="font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">₹3,20,000</span>
+                </div>
+                <div class="flex items-center justify-between border-t border-outline pt-xs">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Balance</span>
+                  <span class="font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">₹3,60,000</span>
+                </div>
+              </div>
+
+              <div>
+                <a href="#" class="font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">View bookings</a>
+              </div>
+            </article>
+
+            <!-- Card 3: Live stream (empty state) -->
+            <article class="bg-surface border border-outline rounded-lg p-lg flex flex-col items-center text-center gap-sm">
+              <span class="material-symbols-outlined text-on-surface-muted text-headline-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">smart_display</span>
+              <div class="flex flex-col gap-xxs">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Live stream</h2>
+                <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">No stream link yet</p>
+              </div>
+              <!-- COMPONENT: button-ghost -->
+              <button data-component-id="button-ghost" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center h-10 px-sm rounded-md bg-transparent text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-150">
+                <span data-design-text-token="label-md">Add YouTube link</span>
+              </button>
+            </article>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

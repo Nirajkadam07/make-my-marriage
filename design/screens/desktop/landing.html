@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Make My Marriage — Calm Wedding Planning for Indian Couples</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8E2B47',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#74213A',
+        'primary-container': '#F5E3E8',
+        'on-primary-container': '#5C1A2E',
+        'background': '#FBF8F3',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F4EEE8',
+        'outline': '#E8DED7',
+        'on-surface': '#2A2125',
+        'on-surface-muted': '#6B5F63',
+        'accent': '#C9963A',
+        'accent-container': '#FAF0DC',
+        'on-accent-container': '#6B4A0F',
+        'botanical': '#5E7560',
+        'success': '#25683F',
+        'success-container': '#E3F2E8',
+        'warning': '#B45309',
+        'warning-container': '#FDF1E0',
+        'error': '#C62828',
+        'error-container': '#FDECEC',
+        'info': '#2F5E8A',
+        'info-container': '#E7EFF7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'xxxl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'numeric': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['56px', { lineHeight: '1.05', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '1.15', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '1.2', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '1.25', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '1.6', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.2', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '1.2', letterSpacing: '0.06em', fontWeight: '600' }],
+        'numeric-lg': ['28px', { lineHeight: '1.1', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'numeric-md': ['15px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-outline bg-background">
+      <div class="max-w-6xl mx-auto px-xl h-20 flex items-center justify-between gap-lg">
+        <!-- Brand Mark: MM monogram in thin circle with marigold dot + Cormorant Garamond wordmark -->
+        <a href="#" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <span class="relative inline-flex items-center justify-center w-11 h-11 rounded-full border border-outline bg-surface text-on-surface">
+            <span class="font-headline text-headline-sm leading-none" data-design-text-token="headline-sm">MM</span>
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+          </span>
+          <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Make My Marriage</span>
+        </a>
+
+        <!-- Middle Navigation Links -->
+        <nav aria-label="Primary navigation" class="flex items-center gap-xl">
+          <a href="#features" class="font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-150" data-design-text-token="label-md">Features</a>
+          <a href="#how-it-works" class="font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-150" data-design-text-token="label-md">How it works</a>
+          <a href="#for-guests" class="font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-150" data-design-text-token="label-md">For guests</a>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-sm">
+          <!-- COMPONENT: button-ghost -->
+          <button data-component-id="button-ghost" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center h-10 px-sm rounded-md bg-transparent text-primary font-label text-label-md hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-150">
+            <span data-design-text-token="label-md">Log in</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors duration-150">
+            <span data-design-text-token="label-md">Plan your wedding</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="relative max-w-6xl mx-auto px-xl pt-xxxl pb-xxxl">
+        <!-- Single-line botanical drawing of a marigold stem in leaf green near top-right corner -->
+        <div class="flex justify-end -mt-xl mb-sm text-botanical pointer-events-none" aria-hidden="true">
+          <svg width="80" height="80" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 86C49 67 51 50 56 32" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"></path>
+            <path d="M51 64C42 61 36 55 34 48C41 49 47 54 51 64Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M53 54C61 50 67 45 70 38C63 40 57 45 53 54Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M56 32C50 31 46 26 46 21C49 23 52 21 54 17C57 20 60 19 63 17C64 21 67 22 69 25C67 29 62 33 56 32Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M52 25C54 27 59 27 62 24" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"></path>
+            <path d="M36 74C41 72 46 73 49 76" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"></path>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-12 gap-xxl items-center">
+          <!-- Left Column -->
+          <div class="col-span-6 flex flex-col items-start gap-lg">
+            <h1 class="font-display text-display text-on-surface text-balance" data-design-text-token="display">
+              Every ceremony, every guest, every rupee. In one calm place.
+            </h1>
+            <p class="font-body text-body-lg text-on-surface-muted text-pretty max-w-lg" data-design-text-token="body-lg">
+              Plan your haldi, mehendi, sangeet, wedding and reception together with your family.
+            </p>
+            <div class="flex items-center gap-sm pt-xs">
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors duration-150">
+                <span data-design-text-token="label-md">Plan your wedding</span>
+              </button>
+
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors duration-150">
+                <span data-design-text-token="label-md">See how it works</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Clean Product Preview Card -->
+          <div class="col-span-6">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-xl p-xl shadow-sm flex flex-col gap-lg">
+              <header class="flex items-center justify-between border-b border-outline pb-md">
+                <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Ceremonies &amp; RSVPs</span>
+                <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">5 events</span>
+              </header>
+
+              <!-- Five Events List with Thin Rose Progress Bars -->
+              <div class="flex flex-col gap-md">
+                <div class="flex flex-col gap-xxs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Haldi</span>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">12 Feb · 68 / 80</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+                    <div class="h-full w-5/6 rounded-full bg-primary"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-xxs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Mehendi</span>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">12 Feb · 94 / 120</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+                    <div class="h-full w-4/5 rounded-full bg-primary"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-xxs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sangeet</span>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">13 Feb · 182 / 210</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+                    <div class="h-full w-11/12 rounded-full bg-primary"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-xxs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Wedding</span>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">14 Feb · 240 / 260</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+                    <div class="h-full w-11/12 rounded-full bg-primary"></div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-xxs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Reception</span>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">15 Feb · 295 / 350</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">
+                    <div class="h-full w-5/6 rounded-full bg-primary"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Small Budget Stat -->
+              <footer class="border-t border-outline pt-md flex items-center justify-between">
+                <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Payments</span>
+                <span class="font-numeric text-numeric-md text-on-surface tabular-nums" data-design-text-token="numeric-md">₹18,40,000 of ₹32,50,000 paid</span>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Everything in one place -->
+      <section id="features" class="max-w-6xl mx-auto px-xl py-xxxl border-t border-outline">
+        <div class="mb-xxl">
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Everything in one place</h2>
+        </div>
+
+        <div class="grid grid-cols-3 gap-xxl">
+          <div class="flex flex-col items-start gap-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">event_note</span>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Events and tasks</h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Give every cousin a clear job for each event.
+            </p>
+          </div>
+
+          <div class="flex flex-col items-start gap-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">mail</span>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Guests and RSVPs</h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              One personal link per family, showing only their events.
+            </p>
+          </div>
+
+          <div class="flex flex-col items-start gap-sm">
+            <span class="material-symbols-outlined text-primary text-headline-md" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">account_balance_wallet</span>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Money tracker</h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Every advance, payment and balance, with a full history.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Made for the whole family -->
+      <section id="how-it-works" class="max-w-6xl mx-auto px-xl py-xxxl border-t border-outline">
+        <div class="mb-xxl">
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Made for the whole family</h2>
+        </div>
+
+        <div class="grid grid-cols-3 gap-lg items-stretch">
+          <!-- COMPONENT: card-outlined -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface text-on-surface border border-outline rounded-lg p-lg flex flex-col gap-xs">
+            <header class="flex flex-col gap-xxs">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">The couple</h3>
+              <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Sees everything</span>
+            </header>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Every ceremony, guest list, vendor and rupee in one quiet workspace.
+            </p>
+          </article>
+
+          <!-- COMPONENT: card-outlined -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface text-on-surface border border-outline rounded-lg p-lg flex flex-col gap-xs">
+            <header class="flex flex-col gap-xxs">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Family managers</h3>
+              <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Run their own event</span>
+            </header>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Track arrivals, tasks and timings for the ceremony they lead.
+            </p>
+          </article>
+
+          <!-- COMPONENT: card-outlined -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface text-on-surface border border-outline rounded-lg p-lg flex flex-col gap-xs">
+            <header class="flex flex-col gap-xxs">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Guests</h3>
+              <span class="font-label text-label-md text-primary" data-design-text-token="label-md">No login, just a link</span>
+            </header>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Open their personal invite and RSVP for their family in seconds.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 4: Invitations your guests will love -->
+      <section id="for-guests" class="max-w-6xl mx-auto px-xl py-xxxl border-t border-outline">
+        <div class="grid grid-cols-12 gap-xxl items-center">
+          <!-- Phone Mockup -->
+          <div class="col-span-6 flex justify-center">
+            <div class="w-80 bg-surface border border-outline rounded-xl p-sm shadow-sm">
+              <div class="bg-background rounded-lg border border-outline p-lg flex flex-col gap-lg">
+                <!-- Couple Names + Thin Marigold Rule -->
+                <div class="text-center flex flex-col items-center gap-xs pt-xs">
+                  <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Sharma &amp; Mehta families</span>
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Priya &amp; Arjun</h3>
+                  <div class="w-12 h-px bg-accent"></div>
+                </div>
+
+                <!-- Two Event Cards with Accept and Decline -->
+                <div class="flex flex-col gap-sm">
+                  <!-- COMPONENT: card-action -->
+                  <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-outline rounded-lg p-md flex flex-col gap-sm">
+                    <header class="flex items-center justify-between gap-xs">
+                      <h4 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Sangeet</h4>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">13 Feb · 7:00 PM</span>
+                    </header>
+                    <footer class="flex items-center gap-xs">
+                      <button type="button" class="flex-1 h-10 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-150">
+                        <span data-design-text-token="label-md">Accept</span>
+                      </button>
+                      <button type="button" class="flex-1 h-10 rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted transition-colors duration-150">
+                        <span data-design-text-token="label-md">Decline</span>
+                      </button>
+                    </footer>
+                  </article>
+
+                  <!-- COMPONENT: card-action -->
+                  <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-outline rounded-lg p-md flex flex-col gap-sm">
+                    <header class="flex items-center justify-between gap-xs">
+                      <h4 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Wedding</h4>
+                      <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">14 Feb · 10:30 AM</span>
+                    </header>
+                    <footer class="flex items-center gap-xs">
+                      <button type="button" class="flex-1 h-10 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-150">
+                        <span data-design-text-token="label-md">Accept</span>
+                      </button>
+                      <button type="button" class="flex-1 h-10 rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted transition-colors duration-150">
+                        <span data-design-text-token="label-md">Decline</span>
+                      </button>
+                    </footer>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Invitation Copy -->
+          <div class="col-span-6 flex flex-col items-start gap-lg">
+            <div class="flex flex-col items-start gap-sm">
+              <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+                Invitations your guests will love
+              </h2>
+              <p class="font-body text-body-lg text-on-surface-muted text-pretty max-w-md" data-design-text-token="body-lg">
+                Share one personal link with each family—only their ceremonies, timings and RSVP.
+              </p>
+            </div>
+
+            <div class="w-full flex flex-col gap-md border-t border-outline pt-lg">
+              <div class="flex items-start gap-sm">
+                <span class="material-symbols-outlined text-primary text-headline-sm pt-xxs" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">link</span>
+                <div class="flex flex-col gap-xxs">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">One personal link per family</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">No app download or password needed for elders or out-of-town relatives.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-sm">
+                <span class="material-symbols-outlined text-primary text-headline-sm pt-xxs" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">event_available</span>
+                <div class="flex flex-col gap-xxs">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ceremony-by-ceremony RSVP</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Invite family friends to the Sangeet and Wedding, and close cousins to the Haldi too.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-sm">
+                <span class="material-symbols-outlined text-primary text-headline-sm pt-xxs" style="font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 300;" aria-hidden="true">location_on</span>
+                <div class="flex flex-col gap-xxs">
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Timings, venue and dress code</h3>
+                  <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">Every address, map pin and arrival note stays updated in one place.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center h-10 px-md rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors duration-150">
+              <span data-design-text-token="label-md">Preview a sample invite</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Simple Footer -->
+    <footer class="w-full border-t border-outline bg-background">
+      <div class="max-w-6xl mx-auto px-xl py-xl flex items-center justify-between gap-lg">
+        <a href="#" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Make My Marriage</a>
+
+        <nav aria-label="Footer navigation" class="flex items-center gap-xl">
+          <a href="#features" class="font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-150" data-design-text-token="label-md">Features</a>
+          <a href="#how-it-works" class="font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-150" data-design-text-token="label-md">How it works</a>
+          <a href="#for-guests" class="font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-150" data-design-text-token="label-md">For guests</a>
+        </nav>
+
+        <span class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">© 2027 Make My Marriage</span>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

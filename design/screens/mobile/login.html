@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in — Make My Marriage</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8E2B47',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#74213A',
+        'primary-container': '#F5E3E8',
+        'on-primary-container': '#5C1A2E',
+        'background': '#FBF8F3',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F4EEE8',
+        'outline': '#E8DED7',
+        'on-surface': '#2A2125',
+        'on-surface-muted': '#6B5F63',
+        'accent': '#C9963A',
+        'accent-container': '#FAF0DC',
+        'on-accent-container': '#6B4A0F',
+        'botanical': '#5E7560',
+        'success': '#25683F',
+        'success-container': '#E3F2E8',
+        'warning': '#B45309',
+        'warning-container': '#FDF1E0',
+        'error': '#C62828',
+        'error-container': '#FDECEC',
+        'info': '#2F5E8A',
+        'info-container': '#E7EFF7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xxs': '4px',
+        'xs': '8px',
+        'sm': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+        'xxxl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'numeric': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['56px', { lineHeight: '1.05', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '1.15', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '1.2', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '1.25', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '1.6', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '1.5', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.2', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '1.2', letterSpacing: '0.06em', fontWeight: '600' }],
+        'numeric-lg': ['28px', { lineHeight: '1.1', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'numeric-md': ['15px', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col px-md py-lg gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Brand Header + Botanical Accent -->
+    <header class="flex items-center justify-between gap-sm">
+      <a href="../landing-mobile/LandingMobile.html" class="flex items-center gap-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <span class="relative inline-flex items-center justify-center w-11 h-11 rounded-full border border-outline bg-surface text-on-surface">
+          <span class="font-headline text-headline-sm leading-none" data-design-text-token="headline-sm">MM</span>
+          <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+        </span>
+        <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Make My Marriage</span>
+      </a>
+
+      <div class="text-botanical pointer-events-none" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 86C41 66 44 48 52 28" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"></path>
+          <path d="M43 66C33 63 26 57 24 49C32 50 39 56 43 66Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M46 53C55 49 62 43 65 35C57 37 50 43 46 53Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M52 28C45 27 41 21 43 15C46 12 52 11 56 14C60 17 61 23 56 27C55 28 53 28 52 28Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Ceremonial Intro -->
+    <div class="flex flex-col gap-xxs">
+      <h1 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">
+        Plan together. Celebrate together.
+      </h1>
+      <p class="font-body text-body-sm text-on-surface-muted text-pretty" data-design-text-token="body-sm">
+        Your wedding, your family, one shared space.
+      </p>
+    </div>
+
+    <!-- Centered Auth Card -->
+    <main class="flex-1 flex flex-col justify-start">
+      <div class="w-full bg-surface border border-outline rounded-lg p-lg flex flex-col gap-lg">
+
+        <!-- Two-Option Segmented Control -->
+        <div role="tablist" aria-label="Authentication mode" class="grid grid-cols-2 gap-xxs bg-surface-muted p-xxs rounded-md">
+          <button role="tab" aria-selected="true" type="button" class="h-9 rounded-sm bg-surface text-on-surface border border-outline font-label text-label-md transition-colors duration-150">
+            <span data-design-text-token="label-md">Log in</span>
+          </button>
+          <button role="tab" aria-selected="false" type="button" class="h-9 rounded-sm bg-transparent text-on-surface-muted hover:text-on-surface font-label text-label-md transition-colors duration-150">
+            <span data-design-text-token="label-md">Create account</span>
+          </button>
+        </div>
+
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+          Welcome back
+        </h2>
+
+        <form class="flex flex-col gap-md" novalidate>
+          <!-- Email Field -->
+          <div class="flex flex-col gap-xs">
+            <label for="mobile-email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Email
+            </label>
+            <input id="mobile-email" name="email" type="email" value="priya.sharma@gmail.com" autocomplete="email" class="w-full h-11 px-sm rounded-md bg-surface text-on-surface border border-outline font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-150">
+          </div>
+
+          <!-- Password Field (Error State Example) -->
+          <div class="flex flex-col gap-xs">
+            <label for="mobile-password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Password
+            </label>
+            <div class="relative">
+              <input id="mobile-password" name="password" type="password" value="marigold123" aria-invalid="true" aria-describedby="mobile-password-error" autocomplete="current-password" class="w-full h-11 pl-sm pr-11 rounded-md bg-surface text-on-surface border border-error font-body text-body-md focus:outline-none focus:border-error focus:ring-1 focus:ring-error transition-colors duration-150">
+              <button id="mobile-toggle-password" type="button" aria-label="Show password" class="absolute right-xs top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center rounded-sm text-on-surface-muted hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span id="mobile-toggle-password-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <p id="mobile-password-error" class="font-body text-body-sm text-error" data-design-text-token="body-sm">
+              That email and password don&#39;t match.
+            </p>
+          </div>
+
+          <!-- Right-aligned Forgot Password Link -->
+          <div class="flex justify-end">
+            <a href="#" class="font-label text-label-md text-primary hover:underline rounded-sm" data-design-text-token="label-md">
+              Forgot password?
+            </a>
+          </div>
+
+          <!-- Full-width Primary Button (48px on mobile) -->
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center h-12 px-md rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-150">
+            <span data-design-text-token="label-md">Log in</span>
+          </button>
+        </form>
+
+        <p class="font-body text-body-sm text-on-surface-muted text-center text-pretty pt-xs border-t border-outline" data-design-text-token="body-sm">
+          Joining a family&#39;s wedding? Use the link in your invitation email.
+        </p>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('mobile-toggle-password');
+      var passwordInput = document.getElementById('mobile-password');
+      var toggleIcon = document.getElementById('mobile-toggle-password-icon');
+      if (toggleBtn && passwordInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function () {
+          var isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
