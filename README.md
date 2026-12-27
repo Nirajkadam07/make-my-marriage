@@ -18,16 +18,20 @@ Copy `server/.env.example` to `server/.env` and fill it in; the API won't start 
 
 Run these from the repo root.
 
-| Command                                  | What it does                               |
-| ---------------------------------------- | ------------------------------------------ |
-| `npm install`                            | Install all workspaces                     |
-| `npm run dev`                            | Run client, server and the shared watcher  |
-| `npm run build`                          | Build every workspace                      |
-| `npm run lint`                           | Lint the whole repo with ESLint            |
-| `npm run typecheck`                      | Type-check every workspace                 |
-| `npm test`                               | Run every workspace's tests                |
-| `npm run format` / `format:check`        | Format with Prettier, or only check        |
-| `npm run db:migrate` / `seed` / `studio` | Prisma commands (coming with the database) |
+| Command                           | What it does                                        |
+| --------------------------------- | --------------------------------------------------- |
+| `npm install`                     | Install all workspaces                              |
+| `npm run dev`                     | Run client, server and the shared watcher           |
+| `npm run build`                   | Build every workspace                               |
+| `npm run lint`                    | Lint the whole repo with ESLint                     |
+| `npm run typecheck`               | Type-check every workspace                          |
+| `npm test`                        | Run every workspace's tests                         |
+| `npm run format` / `format:check` | Format with Prettier, or only check                 |
+| `npm run db:generate`             | Regenerate the Prisma client after a schema change  |
+| `npm run db:migrate`              | Create and apply migrations in development          |
+| `npm run db:deploy`               | Apply existing migrations (production, preview, CI) |
+| `npm run db:seed`                 | Add the demo wedding; safe to run twice             |
+| `npm run db:studio`               | Browse the data in Prisma Studio                    |
 
 ## Structure
 

@@ -21,7 +21,7 @@ const app = express()
       const updatedAt: string = res.locals.body.updatedAt;
       // @ts-expect-error query wasn't validated here, so it isn't available
       void res.locals.query;
-      created(res, { id, updatedAt });
+      created(res, { id, updatedAt, totalPaise: 4000050n });
     },
   )
   .use(errorHandler);
@@ -41,7 +41,7 @@ describe("validate", () => {
     const res = await request(app).patch(`/items/${id}`).send({ updatedAt });
 
     expect(res.status).toBe(201);
-    expect(res.body).toEqual({ data: { id, updatedAt } });
+    expect(res.body).toEqual({ data: { id, updatedAt, totalPaise: 4000050 } });
   });
 
   it.each([

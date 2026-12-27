@@ -2,6 +2,7 @@ import type { ApiError } from "@mmm/shared";
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 import { AppError } from "../lib/errors.js";
+import { bigintsToNumbers } from "../lib/json.js";
 
 /** One message per field, keyed by its path: `{ "answers.0.status": "..." }`. */
 function fieldErrors(error: ZodError): Record<string, string> {
@@ -54,5 +55,6 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, nex
     return;
   }
   const body: ApiError = { error: { code, message, ...(details && { details }) } };
-  res.status(status).json(body);
+  // details can hold money, e.g. the latest record in STALE_UPDATE
+  res.status(status).json(bigintsToNumbers(body));
 };

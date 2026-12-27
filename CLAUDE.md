@@ -34,7 +34,7 @@ If something is missing or contradictory, stop and ask. Do not invent features t
 - `npm run build` — build all workspaces
 - `npm run lint` / `npm run typecheck` / `npm test` — must all pass before a task is done
 - `npm run format` / `npm run format:check` — Prettier (skips `docs/` and this file)
-- `npm run db:migrate` / `npm run db:seed` / `npm run db:studio` — Prisma (server workspace)
+- `npm run db:generate` / `db:migrate` / `db:deploy` / `db:seed` / `db:studio` — Prisma (server workspace)
 
 Keep this list up to date when scripts change.
 

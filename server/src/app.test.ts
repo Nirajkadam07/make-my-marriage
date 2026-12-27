@@ -1,7 +1,7 @@
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
-import { getHealth } from "./modules/health/service.js";
+import { checkDatabase, getHealth } from "./modules/health/service.js";
 
 // Keeps the real service, but lets a test make it throw
 vi.mock("./modules/health/service.js", { spy: true });
@@ -27,6 +27,26 @@ describe("GET /api/v1/health", () => {
 
     expect(res.headers).toHaveProperty("content-security-policy");
     expect(res.headers).not.toHaveProperty("x-powered-by");
+  });
+});
+
+describe("GET /api/v1/health/db", () => {
+  it.skipIf(!process.env.HAS_TEST_DATABASE)("returns 200 when the database answers", async () => {
+    const res = await request(app).get("/api/v1/health/db");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ data: { database: "ok" } });
+  });
+
+  it("returns 500 INTERNAL when it doesn't, without leaking why", async () => {
+    vi.mocked(checkDatabase).mockRejectedValueOnce(new Error("can't reach secret-host"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    const res = await request(app).get("/api/v1/health/db");
+
+    expect(res.status).toBe(500);
+    expect(res.body).toMatchObject({ error: { code: "INTERNAL" } });
+    expect(res.text).not.toContain("secret-host");
   });
 });
 
