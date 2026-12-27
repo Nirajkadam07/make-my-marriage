@@ -32,6 +32,8 @@ tags:
     description: Guest-facing endpoints, authorized by the token in the link
   - name: Cron
     description: Scheduled jobs called by Vercel Cron
+  - name: Health
+    description: Uptime check
 
 security:
   - cookieAuth: []
@@ -1713,6 +1715,29 @@ paths:
                     properties:
                       emailsSent: { type: integer }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  # ───────────── Health ─────────────
+  /health:
+    get:
+      operationId: getHealth
+      tags: [Health]
+      summary: Check that the API is running
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [status, time]
+                    properties:
+                      status: { type: string, enum: [ok] }
+                      time: { $ref: '#/components/schemas/Timestamp' }
 
 components:
   securitySchemes:

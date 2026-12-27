@@ -12,7 +12,7 @@ Make My Marriage is a web app where an Indian couple runs their whole multi-even
 npm install
 ```
 
-Copy `.env.example` to `.env` and fill in the values once you need the database, email or uploads. Never commit `.env`.
+Copy `server/.env.example` to `server/.env` and fill it in; the API won't start without it. Never commit `.env`.
 
 ## Commands
 
