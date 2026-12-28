@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push cancels the older run of the same branch, except on main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  checks:
+    name: Lint, type-check, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        # The same major version as Neon
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready --username postgres --dbname test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # A throwaway database and a dummy secret. Nothing here is real.
+    env:
+      DB_DRIVER: pg
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/test
+      JWT_ACCESS_SECRET: ci-dummy-secret-that-is-at-least-32-characters
+
+    # Steps run in order, and the first failure stops the job
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the shared package
+        run: npm run build --workspace @mmm/shared
+
+      - name: Generate the Prisma client
+        run: npm run db:generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint the API spec
+        # Pinned, so a new release can't break CI by itself
+        run: npx --yes @redocly/cli@2.99.0 lint docs/openapi.yaml
+
+      - name: Apply database migrations
+        run: npm run db:deploy
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build everything
+        run: npm run build
