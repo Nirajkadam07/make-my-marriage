@@ -1,5 +1,7 @@
 # Make My Marriage
 
+[![CI](https://github.com/Nirajkadam07/make-my-marriage/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nirajkadam07/make-my-marriage/actions/workflows/ci.yml)
+
 Make My Marriage is a web app where an Indian couple runs their whole multi-event wedding (haldi, mehendi, sangeet, wedding and reception) from one place: events and tasks, guests and RSVPs, a finance tracker with a full audit trail, and photo sharing. Family managers see only the events they run, and each guest household gets one private link, with no login. It is a course project (Namaste AI) and portfolio piece, built entirely on free tiers.
 
 ## Prerequisites
