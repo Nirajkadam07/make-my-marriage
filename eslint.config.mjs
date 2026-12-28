@@ -2,6 +2,7 @@
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier/flat";
+import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -29,6 +30,18 @@ export default defineConfig(
     files: [tseslint.globs.js],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["client/src/**/*.{ts,tsx}"],
+    extends: [reactHooks.configs.flat.recommended],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      // Components added with the shadcn CLI import the plain version
+      "no-restricted-imports": [
+        "error",
+        { name: "cn", message: 'Use cn from "@/lib/utils", which knows our text sizes.' },
+      ],
+    },
   },
   // Last, so it turns off every rule that would fight Prettier.
   prettier,

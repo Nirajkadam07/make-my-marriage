@@ -14,6 +14,8 @@ npm install
 
 Copy `server/.env.example` to `server/.env` and fill it in; the API won't start without it. Never commit `.env`.
 
+Then run `npm run dev` and open <http://localhost:5173>. The app sends `/api` requests to the server for you. The "API status" card at <http://localhost:5173/app/home> shows whether the server and database are working.
+
 ## Commands
 
 Run these from the repo root.
