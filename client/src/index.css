@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* Light theme only in v1. This keeps shadcn's dark: classes off for people whose system is dark. */
+@custom-variant dark (&:is(.dark *));
+
+/* The tokens from docs/design/DESIGN.md, under the same names.
+   DESIGN.md's spacing steps are all on Tailwind's default scale: 8px = 2, 16px = 4, 24px = 6. */
+@theme static {
+  --color-*: initial;
+  --color-primary: #8e2b47;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #74213a;
+  --color-primary-container: #f5e3e8;
+  --color-on-primary-container: #5c1a2e;
+  --color-background: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4eee8;
+  --color-outline: #e8ded7;
+  --color-on-surface: #2a2125;
+  --color-on-surface-muted: #6b5f63;
+  /* Marigold, decoration only. shadcn uses "accent" for hover backgrounds: in components added
+     from shadcn, replace bg-accent with bg-surface-muted. */
+  --color-accent: #c9963a;
+  --color-accent-container: #faf0dc;
+  --color-on-accent-container: #6b4a0f;
+  --color-botanical: #5e7560;
+  --color-success: #25683f;
+  --color-success-container: #e3f2e8;
+  --color-warning: #b45309;
+  --color-warning-container: #fdf1e0;
+  --color-error: #c62828;
+  --color-error-container: #fdecec;
+  --color-info: #2f5e8a;
+  --color-info-container: #e7eff7;
+
+  /* sm: small controls, md: buttons and inputs, lg: cards, xl: the invitation */
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+
+  /* serif is for titles of 20px and up, never for body text, tables, forms or buttons */
+  --font-*: initial;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+
+  /* Every size added here must also be added to TEXT_SIZES in src/lib/utils.ts */
+  --text-display: 56px;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.01em;
+  --text-display--font-weight: 600;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 1.15;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 28px;
+  --text-headline-md--line-height: 1.2;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 22px;
+  --text-headline-sm--line-height: 1.25;
+  --text-headline-sm--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 1.4;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 1.6;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 1.55;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 1.5;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 1.2;
+  --text-label-md--letter-spacing: 0.01em;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 1.2;
+  --text-label-sm--letter-spacing: 0.06em;
+  --text-label-sm--font-weight: 600;
+  /* Use both numeric sizes with tabular-nums, so amounts line up */
+  --text-numeric-lg: 28px;
+  --text-numeric-lg--line-height: 1.1;
+  --text-numeric-lg--letter-spacing: -0.01em;
+  --text-numeric-lg--font-weight: 600;
+  --text-numeric-md: 15px;
+  --text-numeric-md--line-height: 1.4;
+  --text-numeric-md--font-weight: 500;
+}
+
+/* The names shadcn components expect, pointing at our tokens. Our own code uses the names above. */
+@theme inline {
+  --color-foreground: var(--color-on-surface);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-on-surface);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-on-surface);
+  --color-primary-foreground: var(--color-on-primary);
+  --color-secondary: var(--color-surface);
+  --color-secondary-foreground: var(--color-on-surface);
+  --color-muted: var(--color-surface-muted);
+  --color-muted-foreground: var(--color-on-surface-muted);
+  --color-destructive: var(--color-error);
+  --color-border: var(--color-outline);
+  --color-input: var(--color-outline);
+  --color-ring: var(--color-primary);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-outline);
+  }
+
+  body {
+    @apply bg-background font-sans text-body-md text-on-surface antialiased;
+  }
+}
