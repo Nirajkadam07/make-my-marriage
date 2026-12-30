@@ -6,7 +6,7 @@ Make My Marriage is a web app where an Indian couple runs their whole multi-even
 
 ## Prerequisites
 
-- Node.js 24 or later (`.nvmrc`), which includes npm
+- Node.js 24 (`.nvmrc`), which includes npm
 
 ## Getting started
 
@@ -37,8 +37,29 @@ Run these from the repo root.
 | `npm run db:seed`                 | Add the demo wedding; safe to run twice             |
 | `npm run db:studio`               | Browse the data in Prisma Studio                    |
 
+## Deploying
+
+One Vercel project serves both the React app and the API, on the same domain. `vercel.json` holds the build settings, and `api/index.js` runs the Express app as a Vercel Function in Singapore, next to the database.
+
+- **Merging to `main`** deploys to production. **Every pull request** gets its own preview address.
+- Each deployment builds the project, then applies new migrations to its own database. If the build fails, the database isn't touched.
+
+To set it up, import the repo in Vercel and keep the root directory as it is. Add these variables **before** the first deployment, with different values for each environment:
+
+| Variable            | Production                              | Preview                       |
+| ------------------- | --------------------------------------- | ----------------------------- |
+| `DATABASE_URL`      | Neon `production` branch, pooled        | Neon `preview` branch, pooled |
+| `DIRECT_URL`        | Neon `production` branch, direct        | Neon `preview` branch, direct |
+| `JWT_ACCESS_SECRET` | A new random value                      | Another random value          |
+| `APP_URL`           | The production address, with `https://` | The same                      |
+
+The host of a pooled Neon URL contains `-pooler`; the direct one doesn't. Never use a production database URL for Preview, because preview builds run migrations too.
+
+Changing a variable takes effect on the next deployment. `server/.env.example` describes the variables and how to generate the secret. The Cloudinary, email and cron ones aren't used yet.
+
 ## Structure
 
+- `api/`: the Vercel Function that runs the server
 - `client/`: React app
 - `server/`: Express API and Prisma schema
 - `shared/`: Zod schemas, types and helpers used by both
