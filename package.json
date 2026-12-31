@@ -5,7 +5,7 @@
   "description": "Web app for Indian couples to run a multi-event wedding",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "workspaces": [
     "shared",
